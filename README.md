@@ -181,3 +181,9 @@ cd frontend && npm run build   # 前端：类型检查 + 生产构建
 | 增长闭环 | [growth-loop](docs/superpowers/specs/2026-10-05-growth-loop-design.md) | [growth-loop](docs/superpowers/plans/2026-10-05-growth-loop.md) |
 | 创作者与用户分析 | [creator-user-analytics](docs/superpowers/specs/2026-10-05-creator-user-analytics-design.md) | [creator-user-analytics](docs/superpowers/plans/2026-10-05-creator-user-analytics.md) |
 | 模拟数据校准 | [simulation-calibration](docs/superpowers/specs/2026-10-06-simulation-calibration-design.md) | [simulation-calibration](docs/superpowers/plans/2026-10-06-simulation-calibration.md) |
+
+### 管理者看板
+
+访问 `/management` 查看综合决策看板，包括经营指标、领域 PV 增减贡献、部门与频道晾晒、原因线索、专家交流和任务复盘。支持自然周、月、季度，默认最近一个数据完整的自然周期。使用“目标管理”配置频道负责部门及周期目标，未配置时展示明确提示。部门范围按当前责任映射下的领域内容统计，KOL 使用独立标明日期的全站快照。
+
+近 90 天活跃创作者沿用至少 3 篇的门槛。任务基线与当前值沿用近 30 天口径，效果趋势采用 7 天窗口。任务保存为已完成后可记录复盘，修改任务会要求重新确认复盘并保留此前记录。新增配置和复盘表在应用启动时增量创建，无需清空演示数据。
