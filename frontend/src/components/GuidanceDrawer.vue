@@ -6,6 +6,8 @@ import { getGuidance } from "../guidance/catalog";
 import { getGuidanceDetail } from "../guidance/details";
 const controller = inject(guidanceKey)!;
 const example = computed(() => {
+  const text = controller.state.context?.exampleText;
+  if (text) return typeof text === "function" ? text() : text;
   const value = controller.state.context?.example;
   const input = typeof value === "function" ? value() : value;
   return input ? ratioExample(input, input) : null;

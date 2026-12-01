@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TaskReviewPanel from "../management/TaskReviewPanel.vue";
 import { computed, reactive, ref, watch } from "vue";
 import { deleteTask, fetchTask, updateTask } from "../../api/growth";
 import type { GrowthTaskStatus } from "../../api/types";
@@ -132,6 +133,7 @@ async function remove(): Promise<void> {
             <el-button type="danger" plain @click="remove">删除任务</el-button>
           </el-form-item>
         </el-form>
+        <TaskReviewPanel :task-id="data.view.task.id" :status="data.view.task.status" :version="data.view.task.updatedAt" @saved="emit('changed')" />
         <p class="muted">对象、指标和基线创建后不能修改；要换对象或指标，请新建任务。</p>
       </div>
     </AsyncBlock>

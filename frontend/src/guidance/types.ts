@@ -18,7 +18,7 @@ export interface RatioExampleInput {
   numeratorLabel: string;
   denominatorLabel: string;
 }
-export interface GuidanceContext { example?: RatioExampleInput | (() => RatioExampleInput | null) }
+export interface GuidanceContext { example?: RatioExampleInput | (() => RatioExampleInput | null); exampleText?: string | (() => string | null) }
 export function entry(id: string, title: string, meaning: string, calculation: string, analysis: string, caution: string, source: string, illustration?: string): GuidanceEntry {
   return { id, title, meaning, calculation, analysis, caution, source, illustration };
 }

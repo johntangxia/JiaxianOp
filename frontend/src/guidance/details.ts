@@ -6,8 +6,10 @@ import { readerDetails } from './details/readers';
 import { userDetails } from './details/users';
 import type { GuidanceDetail } from './details/types';
 
+import { managementDetails } from './details/management';
+
 const details: Record<string, GuidanceDetail> = {
-  ...channelDetails, ...creatorDetails, ...kolDetails, ...otherDetails, ...readerDetails, ...userDetails,
+  ...managementDetails, ...channelDetails, ...creatorDetails, ...kolDetails, ...otherDetails, ...readerDetails, ...userDetails,
 };
 
 export function getGuidanceDetail(id: string): GuidanceDetail {

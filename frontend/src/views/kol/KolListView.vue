@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GuidanceButton from "../../components/GuidanceButton.vue";
 import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { fetchBloggers, fetchRuns, type BloggerQuery } from "../../api/kol";
 import type { BloggerItem, Segment } from "../../api/types";
 import AsyncBlock from "../../components/AsyncBlock.vue";
@@ -11,10 +11,11 @@ import { segmentTagType } from "../../utils/segment";
 import SegmentCards from "./SegmentCards.vue";
 
 const router = useRouter();
+const route = useRoute();
 
 const asOf = ref<string | undefined>();
 const segment = ref<Segment | undefined>();
-const alertOnly = ref(false);
+const alertOnly = ref(route.query.alert === "true");
 const page = ref(1);
 const pageSize = ref(20);
 
@@ -54,7 +55,7 @@ function onSegment(value: Segment | undefined): void {
 
 onMounted(async () => {
   await runs.run();
-  asOf.value = runs.data.value?.[0];
+  asOf.value = typeof route.query.asOf === "string" && runs.data.value?.includes(route.query.asOf) ? route.query.asOf : runs.data.value?.[0];
   reload();
 });
 
