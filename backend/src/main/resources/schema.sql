@@ -271,3 +271,28 @@ CREATE TABLE IF NOT EXISTS growth_task (
 
 CREATE INDEX IF NOT EXISTS idx_growth_alert_status ON growth_alert(status, severity);
 CREATE INDEX IF NOT EXISTS idx_growth_task_status ON growth_task(status);
+
+-- 管理者看板配置。责任映射为当前配置，频道重建时自动删除旧关联。
+CREATE TABLE IF NOT EXISTS management_channel_owner (
+    channel_id BIGINT PRIMARY KEY REFERENCES channel(id) ON DELETE CASCADE,
+    department VARCHAR(100) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS management_target (
+    scope_type VARCHAR(20) NOT NULL,
+    scope_id BIGINT NOT NULL,
+    period VARCHAR(12) NOT NULL,
+    period_start DATE NOT NULL,
+    metric VARCHAR(20) NOT NULL,
+    target_value DOUBLE PRECISION NOT NULL CHECK (target_value > 0),
+    PRIMARY KEY (scope_type, scope_id, period, period_start, metric)
+);
+CREATE TABLE IF NOT EXISTS growth_task_review (
+    task_id BIGINT NOT NULL REFERENCES growth_task(id) ON DELETE CASCADE,
+    completion_version TIMESTAMP NOT NULL,
+    summary VARCHAR(2000) NOT NULL,
+    baseline_value DOUBLE PRECISION,
+    current_value DOUBLE PRECISION,
+    target_value DOUBLE PRECISION NOT NULL,
+    reviewed_at TIMESTAMP NOT NULL,
+    PRIMARY KEY (task_id, completion_version)
+);
