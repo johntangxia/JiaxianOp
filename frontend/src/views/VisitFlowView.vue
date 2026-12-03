@@ -12,6 +12,7 @@ import {
 import { demoVisits, labels } from '../visitFlow/flow';
 
 const navigation = ref(initialFlowNavigation());
+const motionPaused = ref(false);
 const mapHeading = ref<HTMLHeadingElement | null>(null);
 const otherToggle = ref<HTMLButtonElement | null>(null);
 const ranking = computed(() => rankFlowPaths(demoVisits, navigation.value.prefix));
@@ -92,7 +93,14 @@ async function showMorePaths() {
         </div>
       </header>
 
-      <VisitFlowDelta :key="scopeKey" :graph="graph" :main-key="mainKey" :selected-key="selectedKey" @select="select" />
+      <VisitFlowDelta
+        :key="scopeKey"
+        v-model:paused="motionPaused"
+        :graph="graph"
+        :main-key="mainKey"
+        :selected-key="selectedKey"
+        @select="select"
+      />
 
       <div v-if="selected" class="flow-summary">
         <div class="coverage">
