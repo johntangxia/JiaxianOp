@@ -1,5 +1,6 @@
 package com.jiaxian.analytics.community.security;
 
+import com.jiaxian.analytics.community.simulation.SimulationAccess;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -19,7 +20,8 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 public class CommunitySecurityConfig {
     @Bean
     SecurityFilterChain communitySecurity(HttpSecurity http, CommunityViewer viewers,
-                                          ObjectProvider<ClientRegistrationRepository> registrations) throws Exception {
+                                          ObjectProvider<ClientRegistrationRepository> registrations,
+                                          ObjectProvider<SimulationAccess> simulationAccess) throws Exception {
         if (!viewers.enabled()) {
             return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).build();
@@ -34,10 +36,13 @@ public class CommunitySecurityConfig {
                     var permission = CommunityPolicy.permission(request.getMethod(), request.getRequestURI().substring(request.getContextPath().length()));
                     if (permission == CommunityPolicy.Access.DISABLED) return new AuthorizationDecision(false);
                     var member = viewers.resolve(request, authentication.get());
+                    var simulations = simulationAccess.getIfAvailable();
                     return new AuthorizationDecision(member != null && switch (permission) {
                         case MEMBER -> true;
                         case OPERATIONS -> member.canOpenOperations();
                         case OPERATOR -> member.operator();
+                        case SIMULATION_READER -> simulations != null && simulations.available(member);
+                        case SIMULATION_OPERATOR -> simulations != null && simulations.canOperate(request, member);
                         case ADMIN -> member.admin();
                         case DISABLED -> false;
                     });

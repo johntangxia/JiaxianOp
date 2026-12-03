@@ -1,5 +1,8 @@
 community:
   mode: demo
+  simulations:
+    enabled: true
+    operator-key: ${COMMUNITY_SIMULATION_OPERATOR_KEY:}
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/jiaxian_community_demo}
