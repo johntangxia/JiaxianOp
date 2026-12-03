@@ -52,7 +52,7 @@ describe('汇流地图的路径统计', () => {
     const extra = ranking.other[0];
     const extended = buildFlowGraph(ranking, [], extra.key);
     expect(extended.paths).toHaveLength(6);
-    expect(extended.paths.at(-1)).toEqual(extra);
+    expect(extended.paths[extended.paths.length - 1]).toEqual(extra);
     expect(extended.links.some(link => link.pathKey === extra.key)).toBe(true);
     expect(ranking.topCount).toBe(325);
     expect(ranking.total).toBe(1000);
