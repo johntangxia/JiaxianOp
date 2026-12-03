@@ -303,3 +303,81 @@ CREATE TABLE IF NOT EXISTS community_member (
     account_id BIGINT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
     role VARCHAR(16) NOT NULL CHECK (role IN ('MEMBER','OPERATOR','ADMIN'))
 );
+
+CREATE TABLE IF NOT EXISTS community_story (
+    content_id BIGINT PRIMARY KEY REFERENCES content(id) ON DELETE CASCADE,
+    title VARCHAR(160) NOT NULL,
+    body TEXT NOT NULL,
+    cover_url VARCHAR(1000),
+    media_url VARCHAR(1000),
+    duration_seconds INTEGER,
+    featured_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS community_draft (
+    draft_id VARCHAR(36) PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    channel_id BIGINT NOT NULL REFERENCES channel(id),
+    kind VARCHAR(10) NOT NULL CHECK (kind IN ('ARTICLE','VIDEO')),
+    title VARCHAR(160) NOT NULL,
+    body TEXT NOT NULL,
+    cover_url VARCHAR(1000),
+    media_url VARCHAR(1000),
+    duration_seconds INTEGER,
+    tags VARCHAR(400),
+    published_content_id BIGINT UNIQUE REFERENCES content(id) ON DELETE CASCADE,
+    updated_at TIMESTAMP NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_community_draft_owner ON community_draft(owner_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS community_reaction (
+    employee_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    content_id BIGINT NOT NULL REFERENCES community_story(content_id) ON DELETE CASCADE,
+    kind VARCHAR(10) NOT NULL CHECK (kind IN ('LIKE','FAVORITE')),
+    active BOOLEAN NOT NULL,
+    revision INTEGER NOT NULL,
+    changed_at TIMESTAMP NOT NULL,
+    PRIMARY KEY (employee_id,content_id,kind)
+);
+
+CREATE TABLE IF NOT EXISTS community_comment_body (
+    comment_id BIGINT PRIMARY KEY REFERENCES comment(id) ON DELETE CASCADE,
+    employee_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    operation_key VARCHAR(80) NOT NULL,
+    body VARCHAR(2000) NOT NULL,
+    UNIQUE (employee_id,operation_key)
+);
+
+CREATE TABLE IF NOT EXISTS community_live (
+    id BIGSERIAL PRIMARY KEY,
+    title VARCHAR(160) NOT NULL,
+    host VARCHAR(100) NOT NULL,
+    starts_at TIMESTAMP NOT NULL,
+    ends_at TIMESTAMP NOT NULL,
+    replay_content_id BIGINT REFERENCES community_story(content_id) ON DELETE SET NULL,
+    stable_key VARCHAR(80) UNIQUE,
+    CHECK (starts_at < ends_at)
+);
+CREATE TABLE IF NOT EXISTS community_reservation (
+    live_id BIGINT NOT NULL REFERENCES community_live(id) ON DELETE CASCADE,
+    employee_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    PRIMARY KEY (live_id,employee_id)
+);
+
+CREATE TABLE IF NOT EXISTS community_outbox (
+    id BIGSERIAL PRIMARY KEY,
+    event_key VARCHAR(160) NOT NULL UNIQUE,
+    member_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    event_type VARCHAR(30) NOT NULL,
+    content_id BIGINT REFERENCES content(id) ON DELETE CASCADE,
+    reference_id BIGINT,
+    occurred_at TIMESTAMP NOT NULL,
+    payload TEXT,
+    processed BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE INDEX IF NOT EXISTS idx_community_outbox_pending ON community_outbox(processed,id);
+
+CREATE TABLE IF NOT EXISTS community_seed (
+    seed_key VARCHAR(80) PRIMARY KEY,
+    complete BOOLEAN NOT NULL DEFAULT FALSE
+);

@@ -26,3 +26,36 @@ export const communityGet = <T>(path: string, params?: Record<string, string | u
   getJson<T>('/api/community' + path, params);
 export const communitySend = <T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) =>
   sendJson<T>(method, '/api/community' + path, { body });
+
+export interface CommunityPost {
+  id: number;
+  accountId: number;
+  author: string;
+  channelKey: string;
+  channelLabel: string;
+  type: 'ARTICLE' | 'VIDEO';
+  title: string;
+  body: string;
+  coverUrl: string | null;
+  mediaUrl: string | null;
+  durationSeconds: number | null;
+  publishedAt: string;
+  featuredOrder: number;
+  replies: number;
+}
+export interface CommunityPage { items: CommunityPost[]; nextCursor: string | null }
+export interface CommunityHot { id: number; title: string; channelLabel: string; participants: number }
+export interface CommunityLive {
+  id: number; title: string; host: string; startsAt: string; endsAt: string;
+  state: 'UPCOMING' | 'IN_PROGRESS' | 'ENDED' | 'REPLAY'; reserved: boolean; replayContentId: number | null;
+}
+export interface CommunityDraftInput {
+  channelKey: string; type: 'ARTICLE' | 'VIDEO'; title: string; body: string;
+  coverUrl: string; mediaUrl: string; durationSeconds: number | null; tags: string;
+}
+export interface CommunityDraft extends CommunityDraftInput { id: string; publishedContentId: number | null }
+export interface CommunityInteraction { liked: boolean; saved: boolean; following: boolean; likes: number }
+export interface CommunityComment {
+  id: number; contentId: number; parentId: number | null; author: string; body: string; createdAt: string;
+}
+export interface CommunityFollowed { id: number; name: string }

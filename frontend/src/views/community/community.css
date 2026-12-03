@@ -71,3 +71,77 @@
   .community-dock a {display:flex;align-items:center;justify-content:center;min-height:42px;flex-direction:column;gap:2px;color:var(--jx-muted);font-size:11px}
   .community-dock a.selected,.community-dock a.router-link-exact-active {color:var(--jx-brand);font-weight:750}
 }
+
+.community-home-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(192px,28%);gap:18px;align-items:start}
+.community-home-grid.community-single {grid-template-columns:minmax(0,1fr)}
+.community-feed-main {min-width:0}
+.community-stream-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.community-stream-heading h1 {font-size:21px;font-weight:750}
+.community-feature {position:relative;isolation:isolate;display:grid;align-items:end;min-height:191px;border-radius:12px;overflow:hidden;margin-bottom:13px;background:#183a38;color:#fff}
+.community-feature img {position:absolute;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.community-feature::before {position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(0deg,#0c2524eb,#10222313 95%),linear-gradient(90deg,#091d1c68,transparent)}
+.community-feature a {display:flex;flex-direction:column;align-items:start;gap:4px;padding:14px}
+.community-feature strong {font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.community-feature small {color:#dbeee7;font-size:11px}
+.community-feature .community-kicker {color:#b0ead4}
+.community-kicker {font-size:11px;font-weight:700;color:var(--jx-brand)}
+.community-feed-list {background:var(--jx-paper);border:1px solid var(--jx-line);border-radius:12px;margin-bottom:10px}
+.community-story {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 13px}
+.community-story+.community-story {border-top:1px solid var(--jx-line)}
+.community-story-title {display:block;font-size:15px;font-weight:710;line-height:1.34;margin:2px 0 5px;overflow-wrap:anywhere}
+.community-story-meta {display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--jx-muted);font-size:11px}
+.community-story-meta span {display:inline-flex;align-items:center;gap:4px}
+.community-story-meta svg {width:13px;height:13px}
+.community-thumb {position:relative;display:block;width:106px;aspect-ratio:1.58;background:#244541;border-radius:6px;overflow:hidden}
+.community-thumb img {width:100%;height:100%;object-fit:cover;display:block}
+.community-play,.community-duration {position:absolute;background:#122b2be6;color:#fff;border-radius:5px}
+.community-play {left:50%;top:50%;transform:translate(-50%,-50%);width:38px!important;height:38px!important;padding:8px}
+.community-duration {right:5px;bottom:5px;padding:2px 5px;font-size:11px}
+.community-side-panel {margin-bottom:12px;padding:12px 13px}
+.community-side-title {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
+.community-side-title h2 {font-size:15px}
+.community-side-title a {color:var(--jx-brand);font-size:11px;white-space:nowrap}
+.community-rank {margin:0;list-style:none}
+.community-side-panel .community-rank {padding:0}
+.community-rank li {display:grid;grid-template-columns:24px minmax(0,1fr);gap:5px 6px;align-items:baseline;padding:7px 0}
+.community-rank li+li {border-top:1px solid var(--jx-line)}
+.community-rank b {color:var(--jx-hot);font-weight:800;text-align:center}
+.community-rank small {grid-column:2;color:var(--jx-muted)}
+.community-live-date {display:inline-flex;background:var(--jx-hot-tint);color:var(--jx-hot);border-radius:4px;padding:2px 5px;font-size:11px;margin-bottom:5px}
+.community-video-grid,.community-live-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.community-video-item {display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px;background:var(--jx-paper);border:1px solid var(--jx-line);border-radius:12px}
+.community-video-item+.community-video-item {border-top:1px solid var(--jx-line)}
+.community-video-item .community-thumb {width:100%;aspect-ratio:1.85}
+.community-live-item .community-soft {margin-top:8px}
+.community-reader {max-width:720px;margin:auto}
+.community-reader h2 {font-size:24px;margin:5px 0;line-height:1.25}
+.community-reader-image {display:block;width:100%;max-height:330px;object-fit:cover;margin:12px 0;border-radius:8px;background:#122b29}
+video.community-reader-image {object-fit:contain}
+.community-article-body {white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0;line-height:1.75}
+.community-reader-actions {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.community-problem {color:#a03b31;font-size:13px;margin-bottom:8px!important}
+.community-comments {border-top:1px solid var(--jx-line);margin-top:15px;padding-top:10px}
+.community-comments ul {margin:0;padding:0;list-style:none}
+.community-comments li {padding:9px 0;border-top:1px solid var(--jx-line);overflow-wrap:anywhere}
+.community-comments li span {margin-left:8px}
+.community-profile-rows {padding:3px 14px}
+.community-profile-rows a {display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--jx-line)}
+.community-profile-rows a span {display:flex;align-items:center;gap:8px}
+.community-profile-results {padding:10px 14px}
+.community-form {display:grid;gap:10px;margin:8px 0}
+.community-field {display:grid;gap:4px;font-size:13px}
+.community-field :is(input,textarea,select) {width:100%;min-height:37px;border:1px solid var(--jx-line);border-radius:6px;background:var(--jx-wash);padding:6px 8px;font:inherit;color:var(--jx-ink)}
+.community-field textarea {resize:vertical}
+@media (max-width:690px) {
+  .community-home-grid {grid-template-columns:minmax(0,1fr)}
+  .community-side {display:none}
+  .community-stream-heading h1 {font-size:19px}
+  .community-feature {min-height:164px}
+  .community-feature strong {font-size:18px}
+  .community-story {padding:10px 9px}
+  .community-thumb {width:84px}
+  .community-story-meta {gap:5px}
+  .community-video-grid,.community-live-grid {grid-template-columns:minmax(0,1fr)}
+  .community-reader h2 {font-size:21px}
+  .community-reader-image {max-height:210px}
+}
