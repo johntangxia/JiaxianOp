@@ -5,13 +5,21 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 @Configuration
 public class CommunitySecurityConfig {
     @Bean
-    SecurityFilterChain communitySecurity(HttpSecurity http, CommunityViewer viewers) throws Exception {
+    SecurityFilterChain communitySecurity(HttpSecurity http, CommunityViewer viewers,
+                                          ObjectProvider<ClientRegistrationRepository> registrations) throws Exception {
         if (!viewers.enabled()) {
             return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).build();
@@ -36,8 +44,39 @@ public class CommunitySecurityConfig {
                 })
                 .anyRequest().permitAll());
         if (!viewers.demo()) {
-            http.oauth2Login(login -> login.defaultSuccessUrl("/community", true));
+            var resolver = new DefaultOAuth2AuthorizationRequestResolver(registrations.getObject(), "/oauth2/authorization");
+            http.oauth2Login(login -> login
+                .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(new OAuth2AuthorizationRequestResolver() {
+                    @Override public OAuth2AuthorizationRequest resolve(HttpServletRequest request) {
+                        return remember(request, resolver.resolve(request));
+                    }
+                    @Override public OAuth2AuthorizationRequest resolve(HttpServletRequest request, String id) {
+                        return remember(request, resolver.resolve(request, id));
+                    }
+                }))
+                .successHandler((request, response, authentication) -> {
+                    var session = request.getSession(false);
+                    Object target = session == null ? null : session.getAttribute("communityReturnTo");
+                    if (session != null) session.removeAttribute("communityReturnTo");
+                    response.sendRedirect(target instanceof String value ? value : "/community");
+                }));
         }
         return http.build();
+    }
+
+    private static OAuth2AuthorizationRequest remember(HttpServletRequest request, OAuth2AuthorizationRequest authorization) {
+        if (authorization != null) request.getSession().setAttribute("communityReturnTo", returnTo(request.getParameter("returnTo")));
+        return authorization;
+    }
+
+    static String returnTo(String input) {
+        if (input == null || input.length() > 4096 || !input.startsWith("/") || input.startsWith("//")) return "/community";
+        try {
+            URI url = URI.create(input);
+            String path = url.getPath();
+            if (!url.isAbsolute() && url.getAuthority() == null && !path.startsWith("//")
+                && path.matches("/[a-zA-Z0-9/_-]*")) return input;
+        } catch (IllegalArgumentException ignored) { /* Invalid login target. */ }
+        return "/community";
     }
 }

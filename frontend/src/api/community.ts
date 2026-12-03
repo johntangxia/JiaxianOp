@@ -9,8 +9,10 @@ export interface CommunityChannel {
 }
 export interface CommunityViewer {
   memberId: number | null;
+  accountId: number | null;
   displayName: string;
   canOpenOperations: boolean;
+  canManageSystem: boolean;
   demo: boolean;
   available: boolean;
   csrfToken: string | null;
@@ -24,8 +26,9 @@ export async function communityViewer() {
 }
 export const communityGet = <T>(path: string, params?: Record<string, string | undefined>) =>
   getJson<T>('/api/community' + path, params);
-export const communitySend = <T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) =>
-  sendJson<T>(method, '/api/community' + path, { body });
+export const communitySend = <T>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, visit?: string, keepalive?: boolean,
+) => sendJson<T>(method, '/api/community' + path, { body, headers: visit ? { 'X-Community-Visit': visit } : undefined, keepalive });
 
 export interface CommunityPost {
   id: number;

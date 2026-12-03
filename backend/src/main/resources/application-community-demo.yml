@@ -14,6 +14,9 @@ realtime:
   consumer:
     auto-startup: false
 analytics:
+  pv:
+    schedule:
+      enabled: false
   kol:
     schedule:
       enabled: false

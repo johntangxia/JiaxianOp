@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { Collection, Document, Right, User } from '@element-plus/icons-vue';
+import { Collection, Document, Grid, Right, User } from '@element-plus/icons-vue';
 import { communityGet, type CommunityDraft, type CommunityFollowed, type CommunityPage } from '../../api/community';
 import { viewer } from '../../community/state';
 import CommunityPostCard from './CommunityPostCard.vue';
@@ -71,7 +71,7 @@ watch(section, load, { immediate: true });
       <p v-if="!posts.items.length && !drafts.length" class="community-muted">暂无内容</p>
     </div>
     <div v-if="viewer?.canOpenOperations" class="community-ops">
-      <RouterLink to="/">运营分析平台 <span aria-hidden="true">↗</span></RouterLink>
+      <RouterLink to="/"><Grid aria-hidden="true" /><span>运营分析平台</span><span aria-hidden="true">↗</span></RouterLink>
       <p v-if="viewer.demo" class="community-muted">演示环境 · 所有用户可打开</p>
     </div>
   </section>

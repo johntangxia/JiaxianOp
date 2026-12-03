@@ -1,5 +1,6 @@
 package com.jiaxian.analytics.community;
 
+import com.jiaxian.analytics.community.events.CommunityTelemetry;
 import com.jiaxian.analytics.community.security.CommunityViewer.Member;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -16,8 +17,12 @@ public class CommunityDiscoveryService {
     public record Live(long id, String title, String host, LocalDateTime startsAt, LocalDateTime endsAt,
                        String state, boolean reserved, Long replayContentId) {}
     private final JdbcTemplate jdbc;
+    private final CommunityTelemetry telemetry;
 
-    public CommunityDiscoveryService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public CommunityDiscoveryService(JdbcTemplate jdbc, CommunityTelemetry telemetry) {
+        this.jdbc = jdbc;
+        this.telemetry = telemetry;
+    }
 
     public List<Hot> trending() { return trending(CommunityTime.now()); }
 
@@ -29,7 +34,10 @@ public class CommunityDiscoveryService {
                   FROM community_reaction WHERE active=TRUE
                   UNION ALL
                   SELECT cb.content_id,cb.employee_id,cb.create_time FROM comment cb
-                  JOIN community_comment_body b ON b.comment_id=cb.id) e ON e.content_id=s.content_id
+                  JOIN community_comment_body b ON b.comment_id=cb.id
+                  UNION ALL
+                  SELECT content_id,member_id,occurred_at FROM community_outbox WHERE event_type='SHARE'
+            ) e ON e.content_id=s.content_id
             WHERE e.event_at>? AND e.event_at<=?
             GROUP BY s.content_id,s.title,ch.name,c.publish_time
             ORDER BY participants DESC,c.publish_time DESC,s.content_id DESC LIMIT 30
@@ -58,15 +66,23 @@ public class CommunityDiscoveryService {
 
     @Transactional
     public boolean reserve(Member member, long liveId, boolean active) {
+        return reserve(member, liveId, active, null);
+    }
+
+    @Transactional
+    public boolean reserve(Member member, long liveId, boolean active, String visitId) {
         var starts = jdbc.query("SELECT starts_at FROM community_live WHERE id=?",
             (rs, n) -> rs.getTimestamp(1).toLocalDateTime(), liveId).stream().findFirst()
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "场次不存在"));
         if (active && !CommunityTime.now().isBefore(starts)) throw new ResponseStatusException(CONFLICT, "该场次已开始");
         jdbc.queryForObject("SELECT employee_id FROM community_member WHERE employee_id=? FOR UPDATE", Long.class, member.memberId());
-        if (active) jdbc.update("""
-            INSERT INTO community_reservation(live_id,employee_id) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM community_reservation WHERE live_id=? AND employee_id=?)
-            """, liveId, member.memberId(), liveId, member.memberId());
-        else jdbc.update("DELETE FROM community_reservation WHERE live_id=? AND employee_id=?", liveId, member.memberId());
+        int changed = active ? jdbc.update("""
+            INSERT INTO community_reservation(live_id,employee_id)
+            SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM community_reservation WHERE live_id=? AND employee_id=?)
+            """, liveId, member.memberId(), liveId, member.memberId())
+            : jdbc.update("DELETE FROM community_reservation WHERE live_id=? AND employee_id=?", liveId, member.memberId());
+        if (changed > 0) telemetry.interaction(member.memberId(), visitId, "reserve:" + java.util.UUID.randomUUID(),
+            "RESERVATION", null, liveId, active ? "reserve" : "cancelReservation");
         return active;
     }
 }

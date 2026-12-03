@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { viewer } from "../community/state";
 import { dashboardGroups, dashboardSection, type DashboardGroupId } from "./dashboardNavigation";
 
 const route = useRoute();
 const active = computed(() => dashboardSection(route.path));
+const visibleGroups = computed(() => {
+  if (!viewer.value?.available) return dashboardGroups;
+  const canManage = viewer.value.canManageSystem;
+  return dashboardGroups.filter(group => group.id !== 'system' || canManage).map(group => group.id === 'system'
+    ? { ...group, links: group.links.filter(link => link.path !== '/admin/simulator') } : group);
+});
 const navigation = ref<HTMLElement>();
 const open = ref<DashboardGroupId | "all">();
 let trigger: HTMLButtonElement | undefined;
@@ -68,7 +75,7 @@ onBeforeUnmount(() => {
     >看板导航<span class="chevron" aria-hidden="true"></span></button>
 
     <ul id="dashboard-groups" class="nav-groups" :class="{ 'mobile-open': open === 'all' }">
-      <li v-for="group in dashboardGroups" :key="group.id" class="nav-group">
+      <li v-for="group in visibleGroups" :key="group.id" class="nav-group">
         <button
           type="button"
           class="nav-trigger desktop-trigger"

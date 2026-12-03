@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import VisitFlowDelta from './visit-flow/VisitFlowDelta.vue';
 import { flowPathCode, rankFlowPaths, selectDetailPaths } from '../visitFlow/deltaModel';
 import {
@@ -8,13 +8,44 @@ import {
   enterFlowScope,
   initialFlowNavigation,
 } from '../visitFlow/deltaNavigation';
-import { demoVisits, labels } from '../visitFlow/flow';
+import { communityGet } from '../api/community';
+import { viewer } from '../community/state';
+import { demoVisits, labels, type Visit } from '../visitFlow/flow';
 import { pipeColor } from '../visitFlow/pipeColor';
 
 const navigation = ref(initialFlowNavigation());
 const motionPaused = ref(false);
 const mapHeading = ref<HTMLHeadingElement | null>(null);
-const ranking = computed(() => rankFlowPaths(demoVisits, navigation.value.prefix));
+const usingCommunity = computed(() => viewer.value?.available === true);
+const sourcedVisits = ref<Visit[]>([]);
+const loading = ref(false);
+const problem = ref('');
+const day = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', dateStyle: 'short' }).format(date);
+const from = ref(day(new Date(Date.now() - 6 * 86400000)));
+const to = ref(day(new Date()));
+let request = 0;
+async function loadPaths() {
+  const key = ++request;
+  if (!usingCommunity.value) return;
+  loading.value = true;
+  problem.value = '';
+  sourcedVisits.value = [];
+  try {
+    const response = await communityGet<{ visits: Visit[] }>('/operations/visit-flow', { from: from.value, to: to.value,
+      prefix: navigation.value.prefix.length ? navigation.value.prefix.join(',') : undefined });
+    if (key === request) sourcedVisits.value = response.visits;
+  } catch (error) {
+    if (key === request) problem.value = error instanceof Error ? error.message : '访问流向加载失败';
+  } finally {
+    if (key === request) loading.value = false;
+  }
+}
+watch([usingCommunity, from, to], () => {
+  navigation.value = initialFlowNavigation();
+  if (from.value && to.value) void loadPaths();
+}, { immediate: true });
+const visits = computed(() => usingCommunity.value ? sourcedVisits.value : demoVisits);
+const ranking = computed(() => rankFlowPaths(visits.value, navigation.value.prefix));
 const mainKey = computed(() => ranking.value.paths[0]?.key);
 const selected = computed(() =>
   ranking.value.paths.find(row => row.key === navigation.value.selectedKey) ?? ranking.value.paths[0],
@@ -24,7 +55,7 @@ const visiblePaths = computed(() => navigation.value.detailOpen && selected.valu
   : ranking.value.paths,
 );
 const scopeKey = computed(() => JSON.stringify(navigation.value.prefix));
-const canDrill = computed(() => !!selected.value && canDrillFlowPath(demoVisits, selected.value));
+const canDrill = computed(() => !!selected.value && canDrillFlowPath(visits.value, selected.value));
 const isDrilled = computed(() => navigation.value.history.length > 0);
 const sourceCount = computed(() => new Set(ranking.value.paths.map(path => path.path[0])).size);
 const count = new Intl.NumberFormat('zh-CN');
@@ -43,16 +74,19 @@ async function focusMap() {
 function drill() {
   if (!selected.value || !canDrill.value) return;
   navigation.value = enterFlowScope(navigation.value, selected.value);
+  void loadPaths();
   void focusMap();
 }
 
 function back() {
   navigation.value = backFlowScope(navigation.value);
+  void loadPaths();
   void focusMap();
 }
 
 function reset() {
   navigation.value = initialFlowNavigation();
+  void loadPaths();
   void focusMap();
 }
 </script>
@@ -64,8 +98,17 @@ function reset() {
         <p>流量分析 / 访问流向{{ isDrilled ? ' / 路径下钻' : '' }}</p>
         <h1 ref="mapHeading" tabindex="-1">{{ isDrilled ? '所选路径的后续流向' : '全量路径流向' }}</h1>
       </div>
-      <span class="demo-badge">模拟演示</span>
+      <span class="demo-badge">{{ usingCommunity ? (viewer?.demo ? '社区 Demo · 实际访问' : '社区实际访问') : '模拟演示' }}</span>
     </header>
+
+    <div v-if="usingCommunity" class="flow-period">
+      <label>起始日期 <input v-model="from" type="date" :max="to" /></label>
+      <label>结束日期 <input v-model="to" type="date" :min="from" /></label>
+      <button type="button" @click="loadPaths">刷新</button>
+    </div>
+    <p v-if="loading" role="status">正在加载访问流向…</p>
+    <p v-else-if="problem" role="alert">{{ problem }}</p>
+    <p v-else-if="usingCommunity && !ranking.total" role="status">所选日期内还没有社区访问记录。</p>
 
     <div v-if="isDrilled" class="scope-navigation">
       <p>{{ pathText(navigation.prefix) }}</p>
@@ -76,6 +119,7 @@ function reset() {
     </div>
 
     <VisitFlowDelta
+      v-if="!usingCommunity || (!loading && !problem && ranking.total)"
       :key="scopeKey"
       v-model:paused="motionPaused"
       :paths="visiblePaths"
@@ -126,7 +170,8 @@ function reset() {
       </div>
     </section>
 
-    <p class="flow-footnote">入口占比采用参考数值，其中 3.4% 的来源待确认。站内路径为合成演示，真实来源、访问会话与 30 分钟无行为规则尚未接入。</p>
+    <p v-if="usingCommunity" class="flow-footnote">按访问开始日期和上海时区统计。连续 30 分钟无行为后产生新访问，已结束的访问以「结束访问」标记。各管道按所选日期内的访问次数绘制。</p>
+    <p v-else class="flow-footnote">入口占比采用参考数值，其中 3.4% 的来源待确认。站内路径为合成演示，真实来源、访问会话与 30 分钟无行为规则尚未接入。</p>
   </div>
 </template>
 
@@ -150,6 +195,8 @@ function reset() {
 .flow-heading h1 { margin: 3px 0 0; font-size: 26px; }
 .flow-heading p, .scope-navigation p { margin: 0; font-size: 13px; color: var(--flow-muted); overflow-wrap: anywhere; }
 .scope-navigation { margin-bottom: 14px; }
+.flow-period { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; }
+.flow-period input, .flow-period button { padding: 5px 8px; border: 1px solid var(--flow-line); border-radius: 6px; background: white; color: inherit; }
 .demo-badge {
   background: #eaf5f2;
   color: var(--flow-accent);

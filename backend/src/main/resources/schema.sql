@@ -381,3 +381,51 @@ CREATE TABLE IF NOT EXISTS community_seed (
     seed_key VARCHAR(80) PRIMARY KEY,
     complete BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+CREATE TABLE IF NOT EXISTS community_visit (
+    id VARCHAR(36) PRIMARY KEY,
+    member_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    source VARCHAR(24) NOT NULL,
+    started_at TIMESTAMP NOT NULL,
+    touched_at TIMESTAMP NOT NULL,
+    last_step INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_community_visit_start ON community_visit(started_at,id);
+
+CREATE TABLE IF NOT EXISTS community_visit_step (
+    visit_id VARCHAR(36) NOT NULL REFERENCES community_visit(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    label_key VARCHAR(32) NOT NULL,
+    PRIMARY KEY (visit_id,position)
+);
+
+CREATE TABLE IF NOT EXISTS community_impression_key (
+    visit_id VARCHAR(36) NOT NULL REFERENCES community_visit(id) ON DELETE CASCADE,
+    exposure_key VARCHAR(36) NOT NULL,
+    impression_id BIGINT NOT NULL REFERENCES impression(id) ON DELETE CASCADE,
+    PRIMARY KEY (visit_id,exposure_key)
+);
+
+CREATE TABLE IF NOT EXISTS community_view_key (
+    member_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+    view_key VARCHAR(36) NOT NULL,
+    pv_id BIGINT NOT NULL REFERENCES pv_log(id) ON DELETE CASCADE,
+    PRIMARY KEY (member_id,view_key)
+);
+
+CREATE TABLE IF NOT EXISTS community_search_key (
+    visit_id VARCHAR(36) NOT NULL REFERENCES community_visit(id) ON DELETE CASCADE,
+    search_key VARCHAR(36) NOT NULL,
+    search_id BIGINT NOT NULL REFERENCES search_log(id) ON DELETE CASCADE,
+    PRIMARY KEY (visit_id,search_key)
+);
+
+CREATE TABLE IF NOT EXISTS community_visit_event (
+    event_key VARCHAR(160) PRIMARY KEY REFERENCES community_outbox(event_key) ON DELETE CASCADE,
+    visit_id VARCHAR(36) NOT NULL REFERENCES community_visit(id) ON DELETE CASCADE,
+    sequence_no INTEGER NOT NULL,
+    reported_at TIMESTAMP,
+    UNIQUE (visit_id,sequence_no)
+);
+CREATE INDEX IF NOT EXISTS idx_community_exposure_key ON community_impression_key(exposure_key);
+CREATE INDEX IF NOT EXISTS idx_community_search_key ON community_search_key(search_key);

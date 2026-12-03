@@ -19,6 +19,10 @@ provide(guidanceKey, guidance);
 watch(() => route.path, () => guidance.routeChanged(), { flush: "sync" });
 const pageGuidance = computed(() => getPageGuidance(String(route.name ?? ""), guidance.state.tabRoute === route.name ? guidance.state.tab ?? undefined : undefined));
 
+const systemAllowed = computed(() => {
+  if (!route.path.startsWith('/admin/') || !viewer.value?.available) return true;
+  return viewer.value.canManageSystem && route.path !== '/admin/simulator';
+});
 const operationsAccess = ref<"loading" | "ready" | "login" | "denied" | "error">("loading");
 async function checkOperations() {
   try {
@@ -37,7 +41,7 @@ watch(() => route.meta.community, community => {
 <template>
   <el-config-provider :locale="zhCn">
     <router-view v-if="route.meta.community" />
-    <el-container v-else-if="operationsAccess === 'ready'" direction="vertical" class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
+    <el-container v-else-if="operationsAccess === 'ready' && systemAllowed" direction="vertical" class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
       <el-header height="54px" class="app-header">
         <div class="app-identity">
           <RouterLink to="/" class="brand-name">稼先社区</RouterLink>
@@ -58,8 +62,8 @@ watch(() => route.meta.community, community => {
     </el-container>
     <main v-else class="ops-access">
       <p v-if="operationsAccess === 'loading'">正在确认看板权限…</p>
-      <p v-else-if="operationsAccess === 'login'">请先登录，运营看板仅向授权人员开放。</p>
-      <p v-else-if="operationsAccess === 'denied'">当前账号没有运营权限。</p>
+      <p v-else-if="operationsAccess === 'login'">运营看板仅向授权人员开放。<a :href="'/oauth2/authorization/community?returnTo=' + encodeURIComponent(route.fullPath)">使用企业账号登录</a></p>
+      <p v-else-if="operationsAccess === 'denied' || !systemAllowed">当前账号没有运营权限。</p>
       <p v-else>暂时无法确认看板权限。</p>
       <RouterLink to="/community">返回稼先社区</RouterLink>
       <button v-if="operationsAccess === 'error'" type="button" @click="checkOperations">重试</button>

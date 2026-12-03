@@ -11,15 +11,15 @@ public class CommunityViewerController {
     private final CommunityViewer viewers;
     public CommunityViewerController(CommunityViewer viewers) { this.viewers = viewers; }
 
-    public record Viewer(Long memberId, String displayName, boolean canOpenOperations, boolean demo,
+    public record Viewer(Long memberId, Long accountId, String displayName, boolean canOpenOperations, boolean canManageSystem, boolean demo,
                          boolean available, String csrfToken) {}
 
     @GetMapping("/api/community/me")
     public Viewer viewer(HttpServletRequest request) {
-        if (!viewers.enabled()) return new Viewer(null, "", true, false, false, null);
+        if (!viewers.enabled()) return new Viewer(null, null, "", true, true, false, false, null);
         var member = viewers.member(request);
         var csrf = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
-        return new Viewer(member.memberId(), member.displayName(), member.canOpenOperations(),
+        return new Viewer(member.memberId(), member.accountId(), member.displayName(), member.canOpenOperations(), member.admin(),
             member.demo(), true, csrf == null ? null : csrf.getToken());
     }
 }

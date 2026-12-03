@@ -36,6 +36,8 @@ export function setCsrfToken(token: string | null) {
 export interface SendOptions {
   params?: QueryParams;
   body?: unknown;
+  headers?: Record<string, string>;
+  keepalive?: boolean;
 }
 
 /** 响应是 JSON 就解析；是纯文本就原样返回字符串；空响应返回 undefined。 */
@@ -57,13 +59,15 @@ export async function sendJson<T>(
   path: string,
   options: SendOptions = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {};
-  const init: RequestInit = { method, headers };
+  const headers: Record<string, string> = { ...options.headers };
+  const init: RequestInit = { method };
+  if (options.keepalive) init.keepalive = true;
   if (csrfToken) headers["X-XSRF-TOKEN"] = csrfToken;
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(options.body);
   }
+  if (Object.keys(headers).length) init.headers = headers;
   const response = await fetch(path + buildQuery(options.params), init);
   if (!response.ok) {
     throw new ApiError(response.status, await readMessage(response));

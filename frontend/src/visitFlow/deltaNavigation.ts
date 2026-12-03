@@ -19,7 +19,7 @@ export function initialFlowNavigation(): FlowNavigation {
 
 export function canDrillFlowPath(visits: readonly Visit[], path: FlowPath): boolean {
   if (!path.path.length || path.path.includes('end')) return false;
-  return visits.some(visit => visit.count > 0 && visit.path.length > path.path.length
+  return visits.some(visit => visit.count > 0 && (visit.path.length > path.path.length || visit.hasMore === true)
     && path.path.every((id, i) => id === visit.path[i]));
 }
 

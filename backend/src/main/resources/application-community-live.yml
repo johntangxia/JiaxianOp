@@ -1,5 +1,6 @@
 community:
   mode: live
+  source-hosts: ${COMMUNITY_SOURCE_HOSTS:welink.huaweicloud.com=welink}
 spring:
   datasource:
     url: ${COMMUNITY_DB_URL}
@@ -34,3 +35,8 @@ server:
       cookie:
         secure: true
         same-site: lax
+
+analytics:
+  pv:
+    schedule:
+      enabled: false

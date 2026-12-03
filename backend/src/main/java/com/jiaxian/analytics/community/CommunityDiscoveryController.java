@@ -27,7 +27,8 @@ public class CommunityDiscoveryController {
         return discovery.live(viewers.member(request));
     }
     @PutMapping("/live/{id}/reservation")
-    public Map<String, Boolean> reserve(HttpServletRequest request, @PathVariable long id, @RequestBody Reservation body) {
-        return Map.of("active", discovery.reserve(viewers.member(request), id, body.active));
+    public Map<String, Boolean> reserve(HttpServletRequest request, @PathVariable long id, @RequestBody Reservation body,
+        @RequestHeader(value="X-Community-Visit",required=false) String visit) {
+        return Map.of("active", discovery.reserve(viewers.member(request), id, body.active, visit));
     }
 }

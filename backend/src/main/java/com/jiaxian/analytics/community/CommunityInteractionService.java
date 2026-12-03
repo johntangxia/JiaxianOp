@@ -1,6 +1,6 @@
 package com.jiaxian.analytics.community;
 
-import com.jiaxian.analytics.community.events.CommunityOutbox;
+import com.jiaxian.analytics.community.events.CommunityTelemetry;
 import com.jiaxian.analytics.community.security.CommunityViewer.Member;
 import com.jiaxian.analytics.domain.Comment;
 import com.jiaxian.analytics.repository.CommentRepository;
@@ -29,15 +29,15 @@ public class CommunityInteractionService {
     private final CommentRepository comments;
     private final CommunityFeedQuery feed;
     private final CommunityContentService content;
-    private final CommunityOutbox outbox;
+    private final CommunityTelemetry telemetry;
 
     public CommunityInteractionService(JdbcTemplate jdbc, CommentRepository comments, CommunityFeedQuery feed,
-                                       CommunityContentService content, CommunityOutbox outbox) {
+                                       CommunityContentService content, CommunityTelemetry telemetry) {
         this.jdbc = jdbc;
         this.comments = comments;
         this.feed = feed;
         this.content = content;
-        this.outbox = outbox;
+        this.telemetry = telemetry;
     }
 
     public State state(Member member, long id) {
@@ -72,17 +72,22 @@ public class CommunityInteractionService {
                 """, active, revision, CommunityTime.now(), member.memberId(), contentId, kind.name());
         }
         if (active && revision == 1) {
-            outbox.append("reaction:" + member.memberId() + ":" + contentId + ":" + kind, member.memberId(),
-                kind.name(), contentId, null, visitId);
+            telemetry.interaction(member.memberId(), visitId, "reaction:" + member.memberId() + ":" + contentId + ":" + kind,
+                kind.name(), contentId, null, kind.name().toLowerCase(java.util.Locale.ROOT));
         } else if (active) {
-            outbox.append("reactivated:" + member.memberId() + ":" + contentId + ":" + kind + ":" + revision,
-                member.memberId(), "REACTIVATED", contentId, null, visitId);
+            telemetry.interaction(member.memberId(), visitId, "reactivated:" + member.memberId() + ":" + contentId + ":" + kind + ":" + revision,
+                "REACTIVATED", contentId, null, kind.name().toLowerCase(java.util.Locale.ROOT));
         }
         return state(member, contentId);
     }
 
     @Transactional
     public boolean follow(Member member, long account, boolean active) {
+        return follow(member, account, active, null);
+    }
+
+    @Transactional
+    public boolean follow(Member member, long account, boolean active, String visitId) {
         if (account == member.accountId()) throw new ResponseStatusException(BAD_REQUEST, "无需关注自己的账号");
         if (jdbc.queryForList("SELECT id FROM account WHERE id=?", Long.class, account).isEmpty()) {
             throw new ResponseStatusException(NOT_FOUND, "账号不存在");
@@ -96,6 +101,8 @@ public class CommunityInteractionService {
         else jdbc.update("""
             UPDATE follow_relation SET unfollow_time=? WHERE follower_employee_id=? AND account_id=? AND unfollow_time IS NULL
             """, CommunityTime.now(), member.memberId(), account);
+        telemetry.interaction(member.memberId(), visitId, "follow:" + java.util.UUID.randomUUID(), "RELATION", null, account,
+            active ? "followAccount" : "unfollowAccount");
         return active;
     }
 
@@ -153,7 +160,7 @@ public class CommunityInteractionService {
             .parentCommentId(input.parentId).createTime(now).build()).getId();
         jdbc.update("INSERT INTO community_comment_body(comment_id,employee_id,operation_key,body) VALUES (?,?,?,?)",
             comment, member.memberId(), input.operationKey, body);
-        outbox.append("comment:" + comment, member.memberId(), "COMMENT", id, comment, visitId);
+        telemetry.interaction(member.memberId(), visitId, "comment:" + comment, "COMMENT", id, comment, "comment");
         return new CommentItem(comment, id, input.parentId, member.displayName(), body, now);
     }
 
@@ -161,7 +168,8 @@ public class CommunityInteractionService {
     public void share(Member member, long id, String operation, String visitId) {
         content.requirePublished(id);
         if (operation == null || !operation.matches("[a-zA-Z0-9_-]{8,80}")) throw new ResponseStatusException(BAD_REQUEST);
-        outbox.append("share:" + member.memberId() + ":" + operation, member.memberId(), "SHARE", id, null, visitId);
+        lockMember(member);
+        telemetry.interaction(member.memberId(), visitId, "share:" + member.memberId() + ":" + operation, "SHARE", id, null, "share");
     }
 
     private void lockMember(Member member) {

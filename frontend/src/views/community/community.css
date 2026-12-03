@@ -9,7 +9,7 @@
   --jx-brand-fill:#145a49;
   --jx-hot:#ad4b2b;
   --jx-hot-tint:#fbefe7;
-  min-height:100dvh;display:flex;flex-direction:column;background:var(--jx-wash);color:var(--jx-ink);
+  box-sizing:border-box;min-height:100dvh;display:flex;flex-direction:column;background:var(--jx-wash);color:var(--jx-ink);
   font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 .community-ui *, .community-ui *::before {box-sizing:border-box}
@@ -18,7 +18,7 @@
 .community-ui :is(a,button,input,textarea,select):focus-visible {outline:2px solid var(--jx-brand);outline-offset:2px}
 .community-ui svg {width:17px;height:17px;flex:none}
 .community-mast,.community-channelbar {background:var(--jx-paper);border-bottom:1px solid var(--jx-line)}
-.community-mast-inner,.community-channelbar-inner {max-width:1280px;margin:auto;display:flex;align-items:center;min-width:0;padding:9px 22px;gap:14px;min-height:60px}
+.community-mast-inner,.community-channelbar-inner {max-width:1440px;margin:auto;display:flex;align-items:center;min-width:0;padding:9px 22px;gap:14px;min-height:60px}
 .community-wordmark,.community-account-link,.community-primary,.community-directory-link {display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .community-wordmark strong {font-size:19px;font-weight:750}
 .community-wordmark span,.community-avatar {width:30px;height:30px;display:grid;place-items:center;flex:none;background:var(--jx-brand-fill);color:#f0fffa;font-weight:700;border-radius:8px}
@@ -32,7 +32,7 @@
 .community-strip a.selected {color:var(--jx-brand);font-weight:750}
 .community-strip a.selected::after {content:"";position:absolute;bottom:0;left:25%;right:25%;height:3px;border-radius:3px 3px 0 0;background:var(--jx-brand)}
 .community-directory-link {font-size:12px;color:var(--jx-brand)!important;min-height:43px}
-.community-body {flex:1;width:min(100%,1280px);padding:18px 22px 21px;margin:auto;min-width:0}
+.community-body {flex:1;width:min(100%,1440px);padding:18px 22px 21px;margin:auto;min-width:0}
 .community-panel {background:var(--jx-paper);border:1px solid var(--jx-line);border-radius:12px;padding:16px;min-width:0}
 .community-panel h1 {font-size:22px}
 .community-page-top {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -43,11 +43,12 @@
 .community-channel-group h2 {margin-bottom:8px;color:var(--jx-muted);font-size:13px}
 .community-channel-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
 .community-channel-grid a {display:grid;place-items:center;min-height:43px;background:var(--jx-wash);border:1px solid var(--jx-line);border-radius:6px;padding:4px 2px;overflow-wrap:anywhere;font-size:13px;text-align:center}
+.community-channel-grid a[aria-current="true"] {background:var(--jx-tint);color:var(--jx-brand);font-weight:750}
 .community-profile {max-width:620px;margin:auto;padding:0;overflow:hidden}
 .community-profile-intro {display:flex;align-items:center;gap:12px;padding:17px;background:var(--jx-tint)}
 .community-profile-intro .community-avatar {height:45px;width:45px;background:var(--jx-brand-fill);color:#fff;font-size:18px}
 .community-ops {margin:13px;padding:11px;background:var(--jx-tint);border-radius:9px}
-.community-ops a {display:flex;justify-content:space-between;color:var(--jx-brand);font-weight:700}
+.community-ops a {display:grid;grid-template-columns:17px 1fr 17px;align-items:center;text-align:center;gap:8px;color:var(--jx-brand);font-weight:700}
 .community-ui .community-soft {display:inline-flex;align-items:center;gap:5px;padding:5px 8px;min-height:33px;border:0;border-radius:6px;background:var(--jx-tint);color:var(--jx-brand);font:inherit;font-size:12px;cursor:pointer}
 .community-dock {display:none}
 @media (max-width:690px) {

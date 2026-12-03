@@ -1,6 +1,6 @@
 package com.jiaxian.analytics.community;
 
-import com.jiaxian.analytics.community.events.CommunityOutbox;
+import com.jiaxian.analytics.community.events.CommunityTelemetry;
 import com.jiaxian.analytics.community.security.CommunityViewer.Member;
 import com.jiaxian.analytics.domain.Content;
 import com.jiaxian.analytics.domain.ContentAuthor;
@@ -32,15 +32,15 @@ public class CommunityContentService {
     private final ChannelCatalog channels;
     private final ContentRepository contents;
     private final ContentAuthorRepository authors;
-    private final CommunityOutbox outbox;
+    private final CommunityTelemetry telemetry;
 
     public CommunityContentService(JdbcTemplate jdbc, ChannelCatalog channels, ContentRepository contents,
-                                   ContentAuthorRepository authors, CommunityOutbox outbox) {
+                                   ContentAuthorRepository authors, CommunityTelemetry telemetry) {
         this.jdbc = jdbc;
         this.channels = channels;
         this.contents = contents;
         this.authors = authors;
-        this.outbox = outbox;
+        this.telemetry = telemetry;
     }
 
     @Transactional
@@ -79,6 +79,12 @@ public class CommunityContentService {
 
     @Transactional
     public Published publish(Member member, String id) {
+        return publish(member, id, null);
+    }
+
+    @Transactional
+    public Published publish(Member member, String id, String visitId) {
+        jdbc.queryForObject("SELECT employee_id FROM community_member WHERE employee_id=? FOR UPDATE", Long.class, member.memberId());
         Saved value = requireDraft(member, id, true);
         if (value.published != null) return new Published(value.published);
         if (value.title.isBlank() || value.body.isBlank()) throw new ResponseStatusException(BAD_REQUEST, "请填写标题和正文");
@@ -96,7 +102,7 @@ public class CommunityContentService {
             jdbc.update("INSERT INTO content_tag(content_id,tag) VALUES (?,?)", content, tag);
         }
         jdbc.update("UPDATE community_draft SET published_content_id=? WHERE draft_id=?", content, id);
-        outbox.append("post:" + id, member.memberId(), "POST", content, null, null);
+        telemetry.interaction(member.memberId(), visitId, "post:" + id, "POST", content, null, "publish");
         return new Published(content);
     }
 

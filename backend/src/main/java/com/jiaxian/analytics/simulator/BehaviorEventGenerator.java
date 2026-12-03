@@ -119,22 +119,26 @@ public class BehaviorEventGenerator {
     /** 记录一次浏览；来源是入口时，同时记一条"已点击"的曝光（点击率的分子）。 */
     public void generateView(Long contentId, Long viewerId, LocalDateTime occurTime, String batchId,
                              ViewDetail detail) {
-        pvLogRepository.save(PvLog.builder()
+        recordView(contentId, viewerId, occurTime, batchId, detail);
+        if (detail.source() == ViewSource.ENTRY && detail.entryChannelId() != null) {
+            generateImpression(contentId, viewerId, detail.entryChannelId(), occurTime, true, batchId);
+        }
+    }
+
+    public PvLog recordView(Long contentId, Long viewerId, LocalDateTime occurTime, String batchId, ViewDetail detail) {
+        PvLog saved = pvLogRepository.save(PvLog.builder()
             .contentId(contentId).viewerEmployeeId(viewerId).viewTime(occurTime)
             .entryChannelId(detail.entryChannelId()).sourceType(detail.source())
             .dwellSeconds(detail.dwellSeconds()).completed(detail.completed())
             .simulationBatchId(batchId).build());
-        if (detail.source() == ViewSource.ENTRY && detail.entryChannelId() != null) {
-            generateImpression(contentId, viewerId, detail.entryChannelId(), occurTime, true, batchId);
-        }
-
         recordActive(viewerId, ActiveActionType.VIEW, "VIEW", contentId, occurTime, batchId);
         creditContentAuthorsPassive(contentId, "CONTENT_VIEWED", occurTime, batchId);
+        return saved;
     }
 
-    public void generateImpression(Long contentId, Long viewerId, Long entryChannelId, LocalDateTime occurTime,
+    public Impression generateImpression(Long contentId, Long viewerId, Long entryChannelId, LocalDateTime occurTime,
                                    boolean clicked, String batchId) {
-        impressionRepository.save(Impression.builder()
+        return impressionRepository.save(Impression.builder()
             .contentId(contentId).viewerEmployeeId(viewerId).entryChannelId(entryChannelId)
             .impressionTime(occurTime).clicked(clicked).simulationBatchId(batchId).build());
     }
@@ -147,9 +151,9 @@ public class BehaviorEventGenerator {
             .unfollowTime(unfollowTime).simulationBatchId(batchId).build());
     }
 
-    public void generateSearch(Long employeeId, String keyword, LocalDateTime occurTime, Long clickedContentId,
+    public SearchLog generateSearch(Long employeeId, String keyword, LocalDateTime occurTime, Long clickedContentId,
                                String batchId) {
-        searchLogRepository.save(SearchLog.builder()
+        return searchLogRepository.save(SearchLog.builder()
             .employeeId(employeeId).keyword(keyword).searchTime(occurTime)
             .clickedContentId(clickedContentId).simulationBatchId(batchId).build());
     }
@@ -201,6 +205,16 @@ public class BehaviorEventGenerator {
             .contentId(contentId).employeeId(commenterId).parentCommentId(parentCommentId)
             .createTime(occurTime).simulationBatchId(batchId).build());
 
+        creditComment(saved);
+        return saved;
+    }
+
+    public void creditComment(Comment comment) {
+        Long contentId = comment.getContentId();
+        Long parentCommentId = comment.getParentCommentId();
+        Long commenterId = comment.getEmployeeId();
+        LocalDateTime occurTime = comment.getCreateTime();
+        String batchId = comment.getSimulationBatchId();
         recordActive(commenterId, ActiveActionType.COMMENT, "COMMENT", contentId, occurTime, batchId);
 
         if (parentCommentId == null) {
@@ -214,8 +228,6 @@ public class BehaviorEventGenerator {
                 .category(PointsCategory.PASSIVE).points(weight)
                 .refId(parentCommentId).occurTime(occurTime).simulationBatchId(batchId).build());
         }
-
-        return saved;
     }
 
     public void generateCommentLike(Long commentId, Long actorId, LocalDateTime occurTime, String batchId) {

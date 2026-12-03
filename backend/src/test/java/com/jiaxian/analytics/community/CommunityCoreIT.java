@@ -83,6 +83,22 @@ class CommunityCoreIT {
             .isEqualTo(clip);
     }
 
+    @Test void paginatesTiedPublicationTimesWithoutDuplicates() {
+        var writer = member("同时间发帖样本");
+        var timestamp = CommunityTime.now().minusSeconds(1);
+        var expected = new java.util.ArrayList<Long>();
+        for (int i = 0; i < 21; i++) {
+            long id = content.publish(writer, content.create(writer, input("overseas", "分页文章 " + i)).id()).id();
+            expected.add(0, id);
+            jdbc.update("UPDATE content SET publish_time=? WHERE id=?", timestamp, id);
+        }
+        var first = feed.personal(writer, "posts", null);
+        var next = feed.personal(writer, "posts", first.nextCursor());
+        assertThat(first.items()).extracting(CommunityFeedQuery.Post::id).containsExactlyElementsOf(expected.subList(0,20));
+        assertThat(next.items()).extracting(CommunityFeedQuery.Post::id).containsExactly(expected.get(20));
+        assertThat(next.nextCursor()).isNull();
+    }
+
     private Member member(String name) {
         long id = identities.create("test:" + UUID.randomUUID(), name);
         long account = jdbc.queryForObject("SELECT account_id FROM community_member WHERE employee_id=?", Long.class, id);

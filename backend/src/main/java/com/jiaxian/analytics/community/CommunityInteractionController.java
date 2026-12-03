@@ -45,8 +45,9 @@ public class CommunityInteractionController {
     }
 
     @PutMapping("/accounts/{id}/follow")
-    public Map<String, Boolean> follow(HttpServletRequest request, @PathVariable long id, @RequestBody Active body) {
-        return Map.of("active", interactions.follow(viewers.member(request), id, body.active));
+    public Map<String, Boolean> follow(HttpServletRequest request, @PathVariable long id, @RequestBody Active body,
+        @RequestHeader(value="X-Community-Visit",required=false) String visit) {
+        return Map.of("active", interactions.follow(viewers.member(request), id, body.active, visit));
     }
 
     @GetMapping("/me/following")

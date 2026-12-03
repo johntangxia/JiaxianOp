@@ -51,7 +51,8 @@ public class ContentController {
         return contents.update(viewers.member(request), id, input);
     }
     @PostMapping("/drafts/{id}/publish")
-    public CommunityContentService.Published publish(HttpServletRequest request, @PathVariable String id) {
-        return contents.publish(viewers.member(request), id);
+    public CommunityContentService.Published publish(HttpServletRequest request, @PathVariable String id,
+        @RequestHeader(value="X-Community-Visit",required=false) String visit) {
+        return contents.publish(viewers.member(request), id, visit);
     }
 }
