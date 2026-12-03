@@ -2,16 +2,21 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { viewer } from "../community/state";
+import { canOpenSimulationSettings, settingsPath } from "../views/simulation/settingsModel";
 import { dashboardGroups, dashboardSection, type DashboardGroupId } from "./dashboardNavigation";
 
 const route = useRoute();
 const active = computed(() => dashboardSection(route.path));
-const visibleGroups = computed(() => {
-  if (!viewer.value?.available) return dashboardGroups;
-  const canManage = viewer.value.canManageSystem;
-  return dashboardGroups.filter(group => group.id !== 'system' || canManage).map(group => group.id === 'system'
-    ? { ...group, links: group.links.filter(link => link.path !== '/admin/simulator') } : group);
-});
+const visibleGroups = computed(() => dashboardGroups
+  .filter(group => group.id !== 'system' || !viewer.value?.available || viewer.value.canManageSystem)
+  .map(group => ({
+    ...group,
+    links: group.links.filter(link => {
+      if (link.path === settingsPath) return canOpenSimulationSettings(viewer.value);
+      if (link.path === '/admin/simulator') return !viewer.value?.available;
+      return true;
+    }),
+  })));
 const navigation = ref<HTMLElement>();
 const open = ref<DashboardGroupId | "all">();
 let trigger: HTMLButtonElement | undefined;

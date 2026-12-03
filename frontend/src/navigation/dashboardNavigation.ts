@@ -21,6 +21,7 @@ export const dashboardGroups = [
     { path: "/growth", label: "增长闭环" },
     { path: "/leaderboard", label: "积分排行榜" },
     { path: "/kol", label: "KOL 管理" },
+    { path: "/operations/settings/simulation", label: "运营设置" },
   ] },
   { id: "system", label: "系统管理", links: [
     { path: "/admin/simulator", label: "数据模拟器" },
