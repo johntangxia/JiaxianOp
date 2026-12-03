@@ -164,6 +164,7 @@ onBeforeUnmount(() => {
         </g>
       </svg>
     </div>
+    <p v-if="layout.nodes.length && layout.width > width" class="delta-note scroll-hint">左右滑动查看完整流向 →</p>
     <p class="delta-note">节点次数仅统计图中流带。结束访问停在实际发生的步骤。</p>
   </div>
 </template>
@@ -205,6 +206,7 @@ onBeforeUnmount(() => {
 .delta-chart { display: block; max-width: none; }
 .delta-empty { min-height: 200px; display: grid; place-items: center; color: #586c68; }
 .delta-note { margin: 9px 0 0; color: #536d68; font-size: 12px; }
+.scroll-hint { color: #126c5c; }
 .stage-labels line { stroke: #e8f2ee; stroke-dasharray: 3 5; }
 .stage-labels text { fill: #486860; font-size: 13px; font-weight: 600; text-anchor: middle; }
 .ribbon { fill: #89c2b7; fill-opacity: .79; transition: fill-opacity .18s; cursor: pointer; }
