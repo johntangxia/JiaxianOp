@@ -429,3 +429,19 @@ CREATE TABLE IF NOT EXISTS community_visit_event (
 );
 CREATE INDEX IF NOT EXISTS idx_community_exposure_key ON community_impression_key(exposure_key);
 CREATE INDEX IF NOT EXISTS idx_community_search_key ON community_search_key(search_key);
+
+CREATE TABLE IF NOT EXISTS simulation_step_destination (
+    visit_id VARCHAR(36) NOT NULL,
+    position INTEGER NOT NULL,
+    channel_id BIGINT REFERENCES channel(id),
+    content_id BIGINT REFERENCES content(id),
+    PRIMARY KEY (visit_id, position),
+    FOREIGN KEY (visit_id, position) REFERENCES community_visit_step(visit_id, position) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_community_outbox_actor_pending ON community_outbox(member_id,processed,id);
+
+CREATE TABLE IF NOT EXISTS simulation_discussion (
+    question_id BIGINT PRIMARY KEY REFERENCES comment(id),
+    reply_id BIGINT REFERENCES comment(id),
+    return_visit_id VARCHAR(36) REFERENCES community_visit(id)
+);

@@ -36,7 +36,7 @@ public class CommunityTelemetry {
     public record Event(String eventId, String visitId, String type, Long contentId, String channelKey,
                         String impressionId, String step, String viewId, Integer seconds, Boolean completed,
                         String keyword, String searchId, OffsetDateTime occurredAt) {}
-    record Data(String visit, Long entry, ViewSource source, String exposure, String view, Integer seconds,
+    public record Data(String visit, Long entry, ViewSource source, String exposure, String view, Integer seconds,
                 Boolean completed, String keyword, String search) {}
     private record Visit(String id, String source, LocalDateTime touched) {}
 
