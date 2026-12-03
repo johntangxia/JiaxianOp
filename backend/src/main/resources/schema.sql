@@ -445,3 +445,32 @@ CREATE TABLE IF NOT EXISTS simulation_discussion (
     reply_id BIGINT REFERENCES comment(id),
     return_visit_id VARCHAR(36) REFERENCES community_visit(id)
 );
+
+CREATE TABLE IF NOT EXISTS simulation_run (
+    id VARCHAR(36) PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES employee(id),
+    request_key VARCHAR(36) NOT NULL,
+    config_json TEXT NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    stage VARCHAR(24) NOT NULL,
+    progress INTEGER NOT NULL DEFAULT 0,
+    cancel_requested BOOLEAN NOT NULL DEFAULT FALSE,
+    summary_json TEXT,
+    failure_message VARCHAR(200),
+    created_at TIMESTAMP NOT NULL,
+    UNIQUE (owner_id,request_key)
+);
+CREATE INDEX IF NOT EXISTS idx_simulation_run_status_time ON simulation_run(status,created_at);
+
+CREATE TABLE IF NOT EXISTS simulation_template (
+    id VARCHAR(36) PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES employee(id),
+    name VARCHAR(80) NOT NULL,
+    config_json TEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS simulation_dispatch (
+    id INTEGER PRIMARY KEY,
+    marker BOOLEAN NOT NULL DEFAULT TRUE
+);

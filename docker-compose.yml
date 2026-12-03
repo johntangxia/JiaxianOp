@@ -109,6 +109,7 @@ services:
       context: ./backend
     environment:
       SPRING_PROFILES_ACTIVE: community-demo
+      COMMUNITY_SIMULATION_OPERATOR_KEY: "${COMMUNITY_SIMULATION_OPERATOR_KEY:-}"
       DB_URL: jdbc:postgresql://opengauss:5432/jiaxian_community_demo
       DB_USERNAME: "${GS_USERNAME:-jiaxian_app}"
       DB_PASSWORD: "${GS_PASSWORD:-Jiaxian@2026}"
