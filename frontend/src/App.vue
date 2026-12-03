@@ -10,9 +10,14 @@ import { createGuidanceController, guidanceKey } from "./guidance/context";
 import { loadCommunityViewer, viewer } from "./community/state";
 import { ApiError } from "./api/http";
 import { getPageGuidance } from "./guidance/catalog";
+import SimulationBatchBar from "./views/simulation/SimulationBatchBar.vue";
+import { activeSimulation, supportsSimulationPage } from "./simulation/runScope";
 
 const route = useRoute();
 const router = useRouter();
+const showSimulationPicker = computed(() => viewer.value?.demo === true && supportsSimulationPage(route.path));
+const requestedSimulation = computed(() => showSimulationPicker.value ? String(route.query.runId ?? "") : "");
+const simulationReady = computed(() => !requestedSimulation.value || activeSimulation.value?.runId === requestedSimulation.value);
 const managementReturn = computed(() => typeof route.query.returnTo === "string" && /^\/management(?:\?|$)/.test(route.query.returnTo) ? route.query.returnTo : null);
 const guidance = createGuidanceController();
 provide(guidanceKey, guidance);
@@ -52,12 +57,14 @@ watch(() => route.meta.community, community => {
       </el-header>
       <DashboardNavigation />
       <el-main>
+        <SimulationBatchBar v-if="showSimulationPicker" />
+        <p v-if="viewer?.demo && route.query.simulationExit === '1'" class="muted">已退出模拟批次，此看板显示默认 Demo 数据。</p>
         <div v-if="managementReturn" class="management-return">
           <el-button link type="primary" @click="router.push(managementReturn!)">← 返回管理者看板</el-button>
           <span v-if="route.query.sourceScope" class="muted">来自负责部门 {{ route.query.sourceScope }}；当前页按所选对象或全站口径展示。</span>
           <span v-if="route.path.startsWith('/channels/')" class="muted">日期已保留；频道详情的环比使用等长上期，与管理看板的自然周期可能不同。</span>
         </div>
-        <router-view />
+        <router-view v-if="simulationReady" :key="route.path + ':' + requestedSimulation" />
       </el-main>
     </el-container>
     <main v-else class="ops-access">

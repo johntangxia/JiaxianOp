@@ -23,6 +23,8 @@ public class SimulationAccess {
         keyHash = hash(operatorKey);
     }
 
+    public boolean enabled() { return enabled; }
+
     public boolean available(CommunityViewer.Member member) { return enabled && member != null && member.demo(); }
 
     public boolean canOperate(HttpServletRequest request, CommunityViewer.Member member) {

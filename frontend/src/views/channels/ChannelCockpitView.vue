@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simulationDates } from "../../simulation/runScope";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { fetchPvRange } from "../../api/analytics";
@@ -24,7 +25,7 @@ const cockpit = useAsync((r: DateRange) => fetchCockpit(r.from, r.to));
 onMounted(async () => {
   try {
     pvRange.value = await fetchPvRange();
-    const initial = defaultCockpitRange(pvRange.value);
+    const initial = simulationDates() ?? defaultCockpitRange(pvRange.value);
     if (initial) {
       range.value = initial;
     } else {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simulationDates } from "../simulation/runScope";
 import { computed, onMounted, ref, watch } from "vue";
 import { fetchChannels, fetchPvRange, fetchTrend } from "../api/analytics";
 import type { ChannelOption, PvRange } from "../api/types";
@@ -38,7 +39,10 @@ onMounted(async () => {
       noData.value = true;
     } else {
       pvRange.value = range;
-      query.value = { granularity: "MONTH", range: defaultRange("MONTH", range), forecastPeriods: 3 };
+      const simulation = simulationDates();
+      query.value = simulation
+        ? { granularity: "DAY", range: simulation, forecastPeriods: 0 }
+        : { granularity: "MONTH", range: defaultRange("MONTH", range), forecastPeriods: 3 };
     }
   } catch (e) {
     initError.value = e instanceof Error ? e.message : String(e);

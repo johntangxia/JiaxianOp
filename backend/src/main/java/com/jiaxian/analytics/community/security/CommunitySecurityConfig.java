@@ -1,6 +1,9 @@
 package com.jiaxian.analytics.community.security;
 
 import com.jiaxian.analytics.community.simulation.SimulationAccess;
+import com.jiaxian.analytics.community.simulation.SimulationBatchFilter;
+import com.jiaxian.analytics.community.simulation.SimulationRunStore;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -21,7 +24,8 @@ public class CommunitySecurityConfig {
     @Bean
     SecurityFilterChain communitySecurity(HttpSecurity http, CommunityViewer viewers,
                                           ObjectProvider<ClientRegistrationRepository> registrations,
-                                          ObjectProvider<SimulationAccess> simulationAccess) throws Exception {
+                                          ObjectProvider<SimulationAccess> simulationAccess,
+                                          ObjectProvider<SimulationRunStore> simulationRuns) throws Exception {
         if (!viewers.enabled()) {
             return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).build();
@@ -48,6 +52,10 @@ public class CommunitySecurityConfig {
                     });
                 })
                 .anyRequest().permitAll());
+        var simulation = simulationAccess.getIfAvailable();
+        if (viewers.demo() && simulation != null && simulation.enabled() && simulationRuns.getIfAvailable() != null) {
+            http.addFilterAfter(new SimulationBatchFilter(simulationRuns.getObject()), AuthorizationFilter.class);
+        }
         if (!viewers.demo()) {
             var resolver = new DefaultOAuth2AuthorizationRequestResolver(registrations.getObject(), "/oauth2/authorization");
             http.oauth2Login(login -> login

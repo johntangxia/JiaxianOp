@@ -10,6 +10,7 @@ import {
 } from '../visitFlow/deltaNavigation';
 import { communityGet } from '../api/community';
 import { viewer } from '../community/state';
+import { activeSimulation, simulationDates } from '../simulation/runScope';
 import { demoVisits, labels, type Visit } from '../visitFlow/flow';
 import { pipeColor } from '../visitFlow/pipeColor';
 
@@ -21,8 +22,8 @@ const sourcedVisits = ref<Visit[]>([]);
 const loading = ref(false);
 const problem = ref('');
 const day = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', dateStyle: 'short' }).format(date);
-const from = ref(day(new Date(Date.now() - 6 * 86400000)));
-const to = ref(day(new Date()));
+const from = ref(simulationDates()?.from ?? day(new Date(Date.now() - 6 * 86400000)));
+const to = ref(simulationDates()?.to ?? day(new Date()));
 let request = 0;
 async function loadPaths() {
   const key = ++request;
@@ -62,6 +63,31 @@ const count = new Intl.NumberFormat('zh-CN');
 const pathText = (path: readonly string[]) => path.map(id => labels[id] ?? id).join(' → ');
 const percent = (value: number) => ranking.value.total ? (100 * value / ranking.value.total).toFixed(1) + '%' : '—';
 
+interface Destination { step: number; channelId: number; channel: string; contentId: number | null; title: string | null; visits: number }
+const destinations = ref<Destination[]>([]);
+const destinationLoading = ref(false);
+const destinationError = ref('');
+const showingDestinations = computed(() => activeSimulation.value && (isDrilled.value || navigation.value.detailOpen));
+watch([showingDestinations, selected, from, to], async (_, __, onCleanup) => {
+  let current = true;
+  onCleanup(() => { current = false; });
+  destinations.value = [];
+  destinationError.value = '';
+  destinationLoading.value = false;
+  if (!showingDestinations.value || !selected.value) return;
+  destinationLoading.value = true;
+  try {
+    const rows = await communityGet<Destination[]>('/operations/visit-flow/destinations', {
+      from: from.value, to: to.value, prefix: selected.value.path.join(','),
+    });
+    if (current) destinations.value = rows;
+  } catch (error) {
+    if (current) destinationError.value = error instanceof Error ? error.message : '无法读取去向';
+  } finally {
+    if (current) destinationLoading.value = false;
+  }
+});
+
 function select(key: string) {
   navigation.value.selectedKey = key;
 }
@@ -98,7 +124,7 @@ function reset() {
         <p>流量分析 / 访问流向{{ isDrilled ? ' / 路径下钻' : '' }}</p>
         <h1 ref="mapHeading" tabindex="-1">{{ isDrilled ? '所选路径的后续流向' : '全量路径流向' }}</h1>
       </div>
-      <span class="demo-badge">{{ usingCommunity ? (viewer?.demo ? '社区 Demo · 实际访问' : '社区实际访问') : '模拟演示' }}</span>
+      <span class="demo-badge">{{ activeSimulation ? '模拟批次' : usingCommunity ? (viewer?.demo ? '社区 Demo · 实际访问' : '社区实际访问') : '模拟演示' }}</span>
     </header>
 
     <div v-if="usingCommunity" class="flow-period">
@@ -170,7 +196,25 @@ function reset() {
       </div>
     </section>
 
-    <p v-if="usingCommunity" class="flow-footnote">按访问开始日期和上海时区统计。连续 30 分钟无行为后产生新访问，已结束的访问以「结束访问」标记。各管道按所选日期内的访问次数绘制。</p>
+    <section v-if="showingDestinations" class="flow-destinations">
+      <h2>当前路径的频道与内容去向</h2>
+      <p v-if="destinationLoading" role="status">正在读取去向…</p>
+      <p v-else-if="destinationError" role="alert">{{ destinationError }}</p>
+      <p v-else-if="!destinations.length">当前路径暂无可展开的频道或内容。</p>
+      <table v-else>
+        <thead><tr><th scope="col">步骤</th><th scope="col">去向</th><th scope="col">访问次数</th></tr></thead>
+        <tbody>
+          <tr v-for="row in destinations" :key="`${row.step}:${row.channelId}:${row.contentId}`">
+            <td>第 {{ row.step }} 步</td>
+            <td><RouterLink :to="{ path: row.contentId ? '/contents/' + row.contentId : '/channels/' + row.channelId, query: { from, to } }">{{ row.title ?? row.channel }}</RouterLink>
+              <small v-if="row.title">{{ row.channel }}</small></td>
+            <td>{{ count.format(row.visits) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <p v-if="activeSimulation" class="flow-footnote">模拟会话按开始日期和上海时区统计。管道粗细采用访问次数，站内持续消费采用后续行为次数。</p>
+    <p v-else-if="usingCommunity" class="flow-footnote">按访问开始日期和上海时区统计。连续 30 分钟无行为后产生新访问，已结束的访问以「结束访问」标记。各管道按所选日期内的访问次数绘制。</p>
     <p v-else class="flow-footnote">入口占比采用参考数值，其中 3.4% 的来源待确认。站内路径为合成演示，真实来源、访问会话与 30 分钟无行为规则尚未接入。</p>
   </div>
 </template>
@@ -195,6 +239,13 @@ function reset() {
 .flow-heading h1 { margin: 3px 0 0; font-size: 26px; }
 .flow-heading p, .scope-navigation p { margin: 0; font-size: 13px; color: var(--flow-muted); overflow-wrap: anywhere; }
 .scope-navigation { margin-bottom: 14px; }
+.flow-destinations { margin-top: 12px; border: 1px solid var(--flow-line); border-radius: 8px; padding: 12px; background: white; }
+.flow-destinations h2 { font-size: 15px; margin: 0 0 8px; }
+.flow-destinations table { width: 100%; text-align: left; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.flow-destinations th:first-child { width: 75px; }
+.flow-destinations th:last-child { width: 75px; }
+.flow-destinations td, .flow-destinations th { padding: 6px; border-bottom: 1px solid var(--flow-line); overflow-wrap: anywhere; }
+.flow-destinations small { color: var(--flow-muted); margin-left: 8px; }
 .flow-period { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; }
 .flow-period input, .flow-period button { padding: 5px 8px; border: 1px solid var(--flow-line); border-radius: 6px; background: white; color: inherit; }
 .demo-badge {

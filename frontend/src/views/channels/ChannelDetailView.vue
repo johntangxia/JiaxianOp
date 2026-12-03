@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simulationDates } from "../../simulation/runScope";
 import GuidanceButton from "../../components/GuidanceButton.vue";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -21,8 +22,8 @@ const route = useRoute();
 const router = useRouter();
 
 const channelId = computed(() => Number(route.params.id));
-const from = computed(() => String(route.query.from ?? ""));
-const to = computed(() => String(route.query.to ?? ""));
+const from = computed(() => String(route.query.from ?? simulationDates()?.from ?? ""));
+const to = computed(() => String(route.query.to ?? simulationDates()?.to ?? ""));
 const valid = computed(() => Number.isInteger(channelId.value) && channelId.value > 0 && !!from.value && !!to.value);
 
 // 区间超过 45 天时默认按周看，按天太碎

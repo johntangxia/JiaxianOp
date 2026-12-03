@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
+import { simulationDates } from "../simulation/runScope";
 import type { Granularity } from "../api/types";
 import { defaultGranularity, rangeFromQuery } from "../utils/drill";
 
@@ -7,7 +8,7 @@ import { defaultGranularity, rangeFromQuery } from "../utils/drill";
 export function useDrillRoute() {
   const route = useRoute();
   const id = computed(() => Number(route.params.id));
-  const range = computed(() => rangeFromQuery(route.query));
+  const range = computed(() => rangeFromQuery(route.query) ?? simulationDates() ?? null);
   const valid = computed(() => Number.isInteger(id.value) && id.value > 0 && range.value !== null);
   const granularity = ref<Granularity>(range.value ? defaultGranularity(range.value) : "DAY");
   return { id, range, valid, granularity };

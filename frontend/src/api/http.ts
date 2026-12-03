@@ -1,4 +1,5 @@
 import { buildQuery, type QueryParams } from "./query";
+import { batchForRequest } from "../simulation/runScope";
 
 /** 后端返回的错误：4xx 的 message 就是后端那句文字说明，5xx 只给通用提示。 */
 export class ApiError extends Error {
@@ -20,7 +21,9 @@ async function readMessage(response: Response): Promise<string> {
 }
 
 export async function getJson<T>(path: string, params?: QueryParams): Promise<T> {
-  const response = await fetch(path + buildQuery(params));
+  const url = path + buildQuery(params);
+  const run = batchForRequest(path);
+  const response = run ? await fetch(url, { headers: { "X-Simulation-Run": run } }) : await fetch(url);
   if (!response.ok) {
     throw new ApiError(response.status, await readMessage(response));
   }

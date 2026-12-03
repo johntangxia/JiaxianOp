@@ -15,6 +15,7 @@ export const sources = [
 export const labels: Record<string, string> = {
   ...Object.fromEntries(sources.map(s => [s.id, s.label])),
   content: '内容详情', channel: '综合频道', domain: '领域频道', personal: '个人中心', expert: '专家主页',
+  otherChannel: '其他频道', detailRecommend: '详情页推荐', oldHome: '旧首页',
   browse: '继续浏览', interact: '互动操作', recommended: '推荐', follow: '关注', search: '一站式搜索',
   publish: '发布', followAccount: '关注账号', unfollowAccount: '取消关注', reserve: '预约直播', cancelReservation: '取消预约',
   like: '点赞', comment: '评论', favorite: '收藏', share: '转发', other: '其他', end: '结束访问',

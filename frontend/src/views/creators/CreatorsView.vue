@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simulationDates } from "../../simulation/runScope";
 import { guidanceKey } from "../../guidance/context";
 import { computed, inject, onMounted, ref, watch } from "vue";
 import { fetchReaderRange } from "../../api/readers";
@@ -23,7 +24,7 @@ watch(tab, (value) => guidance?.setTab("creators", value), { immediate: true, fl
 onMounted(async () => {
   try {
     pvRange.value = await fetchReaderRange();
-    const initial = defaultCockpitRange(pvRange.value);
+    const initial = simulationDates() ?? defaultCockpitRange(pvRange.value);
     if (initial) {
       range.value = initial;
     } else {

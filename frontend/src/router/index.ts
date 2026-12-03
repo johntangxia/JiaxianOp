@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from "vue-router";
 
 import { communityRoutes } from "../community/communityRoutes";
+import { inheritRun, supportsSimulationPage, validSimulationId } from "../simulation/runScope";
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes: [
     communityRoutes,
@@ -117,3 +118,15 @@ export default createRouter({
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });
+
+
+router.beforeEach((to, from) => {
+  const inherited = inheritRun(to.path,to.query,from.query.runId);
+  if (inherited) return { path: to.path, query: inherited, hash: to.hash };
+  if (validSimulationId(from.query.runId) && !supportsSimulationPage(to.path)
+    && !to.meta.community && !to.path.startsWith("/operations/settings/") && !to.query.simulationExit) {
+    return { path: to.path, query: { ...to.query, simulationExit: '1' }, hash: to.hash };
+  }
+});
+
+export default router;
