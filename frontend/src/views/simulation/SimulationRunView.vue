@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { simulationApi, type SimulationRun } from '../../api/simulation';
-import { runPath, scenarioLabels, settingsPath, statusLabels } from './settingsModel';
+import { activityLabels, comparisonPath, runPath, scenarioLabels, settingsPath, sourceLabels, statusLabels } from './settingsModel';
 import './simulation.css';
 
 const route = useRoute();
@@ -25,6 +25,17 @@ const boards = [
   { name: '创作者分析', path: '/creators' }, { name: '读者分析', path: '/readers' },
   { name: '积分排行榜', path: '/leaderboard' }, { name: '总览看板', path: '/' },
 ];
+
+const observedActivity = computed(() => {
+  const grouped: Record<string,number> = {};
+  for (const [key,value] of Object.entries(run.value?.resultSummary?.activities ?? {})) {
+    const category = key === 'browse' ? 'detailRecommend' : key === 'comment' ? 'interact' : key;
+    grouped[category] = (grouped[category] ?? 0) + value;
+  }
+  const total = Object.values(grouped).reduce((sum,value) => sum + value,0);
+  return { grouped, total };
+});
+const ratio = (count: number, total: number) => total ? (count * 100 / total).toFixed(1) + '%' : '—';
 
 async function refresh(current = version) {
   clearTimeout(timer.value);
@@ -56,7 +67,7 @@ async function action(type: 'rerun' | 'cancel' | 'archive') {
   try {
     if (type === 'rerun') rerunKey.value ??= crypto.randomUUID();
     const data = await simulationApi.action(id.value,type,type === 'rerun' ? rerunKey.value : undefined);
-    if (type === 'rerun') await router.push(runPath(data.runId));
+    if (type === 'rerun') await router.push({ path: runPath(data.runId), query: { baselineRunId: id.value } });
     else await refresh();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '操作失败，请重试';
@@ -102,7 +113,30 @@ async function action(type: 'rerun' | 'cancel' | 'archive') {
       <div class="sim-actions">
         <RouterLink v-for="board in boards" :key="board.path" :to="{path: board.path,query: {runId: run.runId}}"
           class="sim-button">{{ board.name }}</RouterLink>
+        <RouterLink class="sim-button" :to="{path: comparisonPath, query: {
+          baselineRunId: route.query.baselineRunId ?? run.runId,
+          variantRunId: route.query.baselineRunId ? run.runId : undefined,
+        }}">对比批次</RouterLink>
       </div>
+    </section>
+    <section v-if="run?.status === 'SUCCEEDED' && run.resultSummary" class="sim-distributions">
+      <article class="sim-panel">
+        <h2>外部入口分布</h2>
+        <table><thead><tr><th>入口</th><th>访问次数</th><th>占访问</th></tr></thead>
+          <tbody><tr v-for="(label,key) in sourceLabels" :key="key"><td>{{ label }}</td>
+            <td>{{ run.resultSummary.sources[key] ?? 0 }}</td>
+            <td>{{ ratio(run.resultSummary.sources[key] ?? 0,run.resultSummary.visits) }}</td>
+          </tr></tbody></table>
+      </article>
+      <article class="sim-panel">
+        <h2>站内持续消费</h2>
+        <p>共 {{ observedActivity.total }} 次后续行为。</p>
+        <table><thead><tr><th>行为</th><th>模拟参考</th><th>生成占比</th></tr></thead>
+          <tbody><tr v-for="(label,key) in activityLabels" :key="key"><td>{{ label }}</td>
+            <td>{{ run.config.activityWeightsBps[key] / 100 }}%</td>
+            <td>{{ ratio(observedActivity.grouped[key] ?? 0,observedActivity.total) }}</td>
+          </tr></tbody></table>
+      </article>
     </section>
   </section>
 </template>

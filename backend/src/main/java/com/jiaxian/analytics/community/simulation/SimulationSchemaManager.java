@@ -23,7 +23,7 @@ public class SimulationSchemaManager {
     public void prepare(UUID runId) {
         jdbc.execute("CREATE SCHEMA IF NOT EXISTS " + SimulationDataScope.schemaName(runId));
         SimulationDataScope.write(runId, () -> {
-            var scripts = new ResourceDatabasePopulator(new ClassPathResource("schema.sql"), new ClassPathResource("data.sql"));
+            var scripts = new ResourceDatabasePopulator(new ClassPathResource("schema.sql"), new ClassPathResource("simulation-data-v1.sql"));
             scripts.setSqlScriptEncoding("UTF-8");
             scripts.execute(connections);
             return null;

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { simulationApi, type SimulationRun } from '../../api/simulation';
-import { activeSimulation, switchBoard, validSimulationId } from '../../simulation/runScope';
+import { activeSimulation, normalizedSimulationId, switchBoard, validSimulationId } from '../../simulation/runScope';
 import { runPath, scenarioLabels, settingsPath } from './settingsModel';
 
 const route = useRoute();
@@ -10,7 +10,7 @@ const router = useRouter();
 const runs = ref<SimulationRun[]>([]);
 const loading = ref(false);
 const problem = ref('');
-const currentId = computed(() => String(route.query.runId ?? ''));
+const currentId = computed(() => normalizedSimulationId(route.query.runId) ?? String(route.query.runId ?? ''));
 let version = 0;
 
 async function load(id: string) {

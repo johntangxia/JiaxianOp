@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { activeSimulation } from "../../simulation/runScope";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { fetchLurkers, fetchSegments, lurkersExportUrl } from "../../api/readers";
@@ -54,6 +55,7 @@ function exportCsv(): void {
 // el-table 插槽里的 row 是 any，统一在这里断言
 const r = (row: unknown): ReaderLurker => row as ReaderLurker;
 function open(row: unknown): void {
+  if (activeSimulation.value) return;
   void router.push(userLink(r(row).employeeId, props.range.to));
 }
 </script>
@@ -76,7 +78,7 @@ function open(row: unknown): void {
 
     <div class="panel">
       <div class="head">
-        <h3 class="panel-title">沉默读者名单 <span class="muted">（区间内有浏览，但没发帖也没点赞、评论、转发、收藏；按浏览次数从高到低，点一行看他的用户 360）</span></h3>
+        <h3 class="panel-title">沉默读者名单 <span class="muted">（区间内有浏览，但没发帖也没点赞、评论、转发、收藏；按浏览次数从高到低，{{ activeSimulation ? '当前为模拟批次' : '点一行看他的用户 360' }}）</span></h3>
         <div class="filters">
           <el-select v-model="dept" size="small" style="width: 180px">
             <el-option label="全部部门" :value="ALL_DEPTS" />
@@ -87,7 +89,7 @@ function open(row: unknown): void {
       </div>
       <AsyncBlock :loading="lurkers.loading.value" :error="lurkers.error.value" :empty="!!lurkerData && lurkerData.total === 0" empty-text="没有沉默读者">
         <div v-if="lurkerData && lurkerData.total > 0">
-          <el-table :data="lurkerData.lurkers" size="small" row-class-name="clickable-row" @row-click="open">
+          <el-table :data="lurkerData.lurkers" size="small" :row-class-name="activeSimulation ? '' : 'clickable-row'" @row-click="open">
             <el-table-column label="姓名" prop="name" min-width="110" />
             <el-table-column label="部门" min-width="130"><template #default="{ row }">{{ r(row).dept ?? "—" }}</template></el-table-column>
             <el-table-column label="加入社区" min-width="110"><template #default="{ row }">{{ dateOnly(r(row).joinDate) }}</template></el-table-column>

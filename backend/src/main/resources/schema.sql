@@ -391,6 +391,7 @@ CREATE TABLE IF NOT EXISTS community_visit (
     last_step INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_community_visit_start ON community_visit(started_at,id);
+CREATE INDEX IF NOT EXISTS idx_community_visit_member_start ON community_visit(member_id,started_at);
 
 CREATE TABLE IF NOT EXISTS community_visit_step (
     visit_id VARCHAR(36) NOT NULL REFERENCES community_visit(id) ON DELETE CASCADE,

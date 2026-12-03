@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { activeSimulation } from "../../simulation/runScope";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { fetchBlogger } from "../../api/drill";
@@ -52,7 +53,7 @@ function openKol(): void {
         <el-tag v-if="data?.blogger.dept" effect="plain">{{ data.blogger.dept }}</el-tag>
         <span v-if="data?.blogger.communityJoinDate" class="muted">{{ data.blogger.communityJoinDate.slice(0, 10) }} 加入社区</span>
         <span class="muted">{{ range.from }} ~ {{ range.to }}</span>
-        <el-button v-if="data?.blogger.kolProfile" size="small" type="primary" plain @click="openKol">KOL 详情</el-button>
+        <el-button v-if="data?.blogger.kolProfile && !activeSimulation" size="small" type="primary" plain @click="openKol">KOL 详情</el-button>
         <el-radio-group v-model="granularity" size="small" class="gran">
           <el-radio-button v-for="g in granularities" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
         </el-radio-group>

@@ -10,7 +10,7 @@ import {
 } from '../visitFlow/deltaNavigation';
 import { communityGet } from '../api/community';
 import { viewer } from '../community/state';
-import { activeSimulation, simulationDates } from '../simulation/runScope';
+import { activeSimulation, simulationDates, simulationRunQuery } from '../simulation/runScope';
 import { demoVisits, labels, type Visit } from '../visitFlow/flow';
 import { pipeColor } from '../visitFlow/pipeColor';
 
@@ -206,7 +206,7 @@ function reset() {
         <tbody>
           <tr v-for="row in destinations" :key="`${row.step}:${row.channelId}:${row.contentId}`">
             <td>第 {{ row.step }} 步</td>
-            <td><RouterLink :to="{ path: row.contentId ? '/contents/' + row.contentId : '/channels/' + row.channelId, query: { from, to } }">{{ row.title ?? row.channel }}</RouterLink>
+            <td><RouterLink :to="{ path: row.contentId ? '/contents/' + row.contentId : '/channels/' + row.channelId, query: { from, to, ...simulationRunQuery() } }">{{ row.title ?? row.channel }}</RouterLink>
               <small v-if="row.title">{{ row.channel }}</small></td>
             <td>{{ count.format(row.visits) }}</td>
           </tr>

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { simulationApi, type SimulationCatalog, type SimulationConfig, type SimulationRun, type SimulationTemplate } from '../../api/simulation';
-import { activityLabels, createRunSubmission, percentBps, probabilityFields, runPath, scenarioLabels, sourceLabels,
+import { activityLabels, comparisonPath, createRunSubmission, percentBps, probabilityFields, runPath, scenarioLabels, sourceLabels,
   statusLabels, validWeightTotal, visibleSimulationRuns } from './settingsModel';
 import './simulation.css';
 
@@ -91,7 +91,7 @@ function submit() {
   void perform(async () => {
     const selected = checkedConfig();
     const run = await simulationApi.create(selected,prepareRequest(selected));
-    await router.push(runPath(run.runId));
+    await router.push({ path: runPath(run.runId), query: { baselineRunId: route.query.copy } });
   });
 }
 function saveTemplate() {
@@ -196,7 +196,9 @@ onMounted(load);
       </form>
 
       <section class="sim-panel">
-        <div class="sim-row-head"><h2>运行历史</h2><button class="sim-button" type="button" :disabled="loading || busy" @click="load">刷新</button></div>
+        <div class="sim-row-head"><h2>运行历史</h2><div class="sim-actions">
+          <RouterLink v-if="runs.filter(row => row.status === 'SUCCEEDED').length >= 2" class="sim-button" :to="comparisonPath">对比批次</RouterLink>
+          <button class="sim-button" type="button" :disabled="loading || busy" @click="load">刷新</button></div></div>
         <p v-if="!visibleRuns.length">暂无可查看的批次。</p>
         <ul v-else class="sim-list">
           <li v-for="run in visibleRuns" :key="run.runId">

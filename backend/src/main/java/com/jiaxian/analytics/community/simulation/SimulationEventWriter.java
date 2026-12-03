@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class SimulationEventWriter {
     public record Summary(long visits, long impressions, long initialExposures, long clicks, long pv,
                           long continuingVisits, long interactions, long points, long members, long content,
-                          long eligibleQuestions, long repliedQuestions, long eligibleReaders, long returningReaders,
+                          long eligibleQuestions, long repliedQuestions, long eligibleReaders, long returningReaders, long discussionReturningReaders,
                           Map<String, Long> sources, Map<String, Long> activities) {}
     private record ScopeIds(Map<String, ChannelCatalog.Item> byKey, SimulationConfig config) {
         long channel(int content) {
@@ -31,6 +31,14 @@ public class SimulationEventWriter {
             return config.channelKeys().get((content - 1) % config.channelKeys().size());
         }
     }
+
+    private static final String FIRST_REPLIES = """
+        WITH first_reply AS (
+          SELECT q.employee_id,r.create_time,d.return_visit_id,
+             row_number() OVER (PARTITION BY q.employee_id ORDER BY r.create_time,r.id) AS reply_rank
+          FROM simulation_discussion d JOIN comment q ON q.id=d.question_id JOIN comment r ON r.id=d.reply_id
+        )
+        """;
 
     private final JdbcTemplate jdbc;
     private final ChannelCatalog catalog;
@@ -83,8 +91,17 @@ public class SimulationEventWriter {
             long pv = count("SELECT count(*) FROM pv_log");
             long clicks = count("SELECT count(*) FROM impression WHERE clicked=TRUE");
             long visits = count("SELECT count(*) FROM community_visit");
+            long impressions = count("SELECT count(*) FROM impression");
+            long initial = count("""
+                SELECT count(*) FROM (
+                  SELECT v.id FROM community_visit v
+                  JOIN community_impression_key k ON k.visit_id=v.id JOIN impression i ON i.id=k.impression_id
+                  WHERE i.impression_time>=v.started_at AND i.impression_time<v.started_at+INTERVAL '2 minutes'
+                  GROUP BY v.id HAVING count(*)=1
+                ) initial_exposures
+                """);
             if (pv != count("SELECT COALESCE(SUM(pv_count),0) FROM pv_summary_daily")
-                || clicks != pv || visits != config.visits() || count("SELECT count(*) FROM community_outbox WHERE processed=FALSE") != 0) {
+                || clicks != pv || visits != config.visits() || initial != visits || impressions != visits * 2 || count("SELECT count(*) FROM community_outbox WHERE processed=FALSE") != 0) {
                 throw new IllegalStateException("模拟明细与统计结果未对齐");
             }
             var sources = jdbc.query("SELECT source,COUNT(*) FROM community_visit GROUP BY source ORDER BY source",
@@ -101,7 +118,7 @@ public class SimulationEventWriter {
                     while (rs.next()) result.put(rs.getString(1), rs.getLong(2));
                     return result;
                 });
-            return new Summary(visits, count("SELECT count(*) FROM impression"), visits, clicks, pv,
+            return new Summary(visits, impressions, initial, clicks, pv,
                 count("""
                     SELECT COUNT(*) FROM (
                       SELECT l.visit_id FROM community_visit_event l JOIN community_outbox e ON e.event_key=l.event_key
@@ -116,15 +133,18 @@ public class SimulationEventWriter {
                     SELECT count(*) FROM simulation_discussion d JOIN comment q ON q.id=d.question_id
                     JOIN comment r ON r.id=d.reply_id WHERE q.create_time<=? AND r.create_time<=q.create_time+INTERVAL '7 days'
                     """, cutoff),
-                count("""
-                    SELECT count(DISTINCT q.employee_id) FROM simulation_discussion d JOIN comment q ON q.id=d.question_id
-                    JOIN comment r ON r.id=d.reply_id WHERE r.create_time<=?
+                count(FIRST_REPLIES + """
+                    SELECT count(*) FROM first_reply WHERE reply_rank=1 AND create_time<=?
                     """, cutoff),
-                count("""
-                    SELECT count(DISTINCT q.employee_id) FROM simulation_discussion d JOIN comment q ON q.id=d.question_id
-                    JOIN comment r ON r.id=d.reply_id
-                    JOIN community_visit v ON v.id=d.return_visit_id
-                    WHERE r.create_time<=? AND v.started_at>r.create_time AND v.started_at<=r.create_time+INTERVAL '7 days'
+                count(FIRST_REPLIES + """
+                    SELECT count(*) FROM first_reply r WHERE r.reply_rank=1 AND r.create_time<=?
+                      AND EXISTS(SELECT 1 FROM community_visit v WHERE v.member_id=r.employee_id
+                        AND v.started_at>r.create_time AND v.started_at<=r.create_time+INTERVAL '7 days')
+                    """, cutoff),
+                count(FIRST_REPLIES + """
+                    SELECT count(*) FROM first_reply r JOIN community_visit v ON v.id=r.return_visit_id
+                    WHERE r.reply_rank=1 AND r.create_time<=?
+                      AND v.started_at>r.create_time AND v.started_at<=r.create_time+INTERVAL '7 days'
                     """, cutoff), sources, activities);
         });
     }
@@ -206,8 +226,15 @@ public class SimulationEventWriter {
         }
 
         String activity = visit.activity();
-        behaviorStep(id, position, activity, Set.of("channel","domain","otherChannel").contains(activity)
-            ? (activity.equals("channel") ? recommended : channel) : null, null);
+        Long destination = switch (activity) {
+            case "channel" -> recommended;
+            case "domain" -> channel;
+            case "otherChannel" -> ids.byKey.values().stream().filter(item -> "DOMAIN".equals(item.type()) && item.id() != channel)
+                .min(Comparator.comparingInt(ChannelCatalog.Item::sortOrder)).map(ChannelCatalog.Item::id).orElse(null);
+            case "detailRecommend" -> ids.channel(visit.related());
+            default -> null;
+        };
+        behaviorStep(id, position, activity, destination, activity.equals("detailRecommend") ? visit.related() : null);
         if (activity.equals("search")) {
             visitEvent(id, 8, visit, "SEARCH", null, null, time.plusMinutes(6),
                 new Data(id,null,ViewSource.SEARCH,null,null,null,null,"模拟技术实践",uuid(key + ":search")));

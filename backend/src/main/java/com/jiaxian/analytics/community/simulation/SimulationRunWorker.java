@@ -1,6 +1,10 @@
 package com.jiaxian.analytics.community.simulation;
 
 import com.jiaxian.analytics.community.security.CommunityViewer;
+import jakarta.annotation.PreDestroy;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,6 +23,8 @@ public class SimulationRunWorker {
     private final SimulationSchemaManager schemas;
     private final SimulationEventWriter writer;
     private final CommunityViewer viewers;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> new Thread(r,"community-simulation"));
+    private final AtomicBoolean scheduled = new AtomicBoolean();
 
     public SimulationRunWorker(SimulationRunStore store, SimulationSchemaManager schemas, SimulationEventWriter writer, CommunityViewer viewers) {
         this.store = store;
@@ -29,8 +35,19 @@ public class SimulationRunWorker {
 
     @Scheduled(fixedDelayString = "${community.simulations.poll-ms:1500}")
     void poll() {
-        if (viewers.demo()) runNext();
+        if (!viewers.demo() || !scheduled.compareAndSet(false,true)) return;
+        executor.execute(() -> {
+            try {
+                runNext();
+            } catch (RuntimeException error) {
+                LOG.error("Simulation dispatch failed",error);
+            } finally {
+                scheduled.set(false);
+            }
+        });
     }
+
+    @PreDestroy void stopExecutor() { executor.shutdown(); }
 
     public void runNext() {
         store.withDispatcher(() -> {

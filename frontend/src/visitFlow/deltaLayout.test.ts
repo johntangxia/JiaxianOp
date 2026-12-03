@@ -50,6 +50,17 @@ describe('汇流地图的比例带宽及槽位', () => {
       link.toY - link.width / 2 > content[i - 1].toY + content[i - 1].width / 2)).toBe(true);
   });
 
+  it('紧凑布局为下钻后的阶段标题和最高节点名称留出间距', () => {
+    const visits = Array.from({ length: 8 }, (_, id) => ({
+      path: ['welink', 'content', 'browse', 'comment', 'target' + id, 'end'],
+      count: 10,
+    }));
+    const prefix = ['welink', 'content', 'browse', 'comment'];
+    const partial = buildFlowGraph(rankFlowPaths(visits, prefix).paths, prefix);
+    const result = layoutFlowGraph(partial, { width: 783, height: 330 });
+    expect(Math.min(...result.nodes.filter(node => node.step === 4).map(node => node.y))).toBeGreaterThanOrEqual(52);
+  });
+
   it('无访问时绘图结果为空', () => {
     const result = layoutFlowGraph(buildFlowGraph([], []), { width: 700, height: 340 });
     expect(result.nodes).toEqual([]);

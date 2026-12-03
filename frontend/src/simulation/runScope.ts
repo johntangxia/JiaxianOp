@@ -15,10 +15,19 @@ export function validSimulationId(value: unknown): value is string {
   return typeof value === 'string' && idPattern.test(value);
 }
 
+export function normalizedSimulationId(value: unknown) {
+  return validSimulationId(value) ? value.toLowerCase() : undefined;
+}
+
+export function simulationRunQuery() {
+  const run = activeSimulation.value;
+  return run ? { runId: run.runId } : {};
+}
+
 export function batchForRequest(path: string, page: PageUrl | undefined = browserPage()) {
   if (!page || !supportsSimulationPage(page.pathname) || !apiPattern.test(path)) return undefined;
   const id = new URLSearchParams(page.search).get('runId');
-  return validSimulationId(id) ? id : undefined;
+  return normalizedSimulationId(id);
 }
 
 export function simulationExportUrl(url: string, page: PageUrl | undefined = browserPage()) {
@@ -34,7 +43,7 @@ export function simulationExportUrl(url: string, page: PageUrl | undefined = bro
 
 export function inheritRun<T extends Record<string, unknown>>(path: string, query: T, previous: unknown) {
   if (!Object.prototype.hasOwnProperty.call(query,'runId') && validSimulationId(previous) && supportsSimulationPage(path)) {
-    return { ...query, runId: previous };
+    return { ...query, runId: previous.toLowerCase() };
   }
 }
 

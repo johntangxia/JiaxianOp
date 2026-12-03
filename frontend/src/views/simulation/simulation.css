@@ -46,3 +46,11 @@ p.sim-error{margin:0;padding:10px 12px;border-radius:7px}
 .sim-page th,.sim-page td{padding:7px;border-bottom:1px solid #e5edf5;overflow-wrap:anywhere}
 @media(max-width:760px){.sim-settings-grid{grid-template-columns:minmax(0,1fr)}.sim-panel{padding:12px}.sim-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:470px){.sim-scenarios{grid-template-columns:minmax(0,1fr);gap:5px}.sim-heading h1{font-size:23px}.sim-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sim-page th,.sim-page td{padding:5px;font-size:12px}}
+.sim-distributions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sim-distributions table{font-variant-numeric:tabular-nums}
+.sim-compare-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.sim-change{display:block;color:#55708b;font-size:11px;margin-top:4px}
+.sim-comparison-table{table-layout:fixed;font-variant-numeric:tabular-nums}
+.sim-comparison-table th:first-child{width:28%}
+@media(max-width:760px){.sim-distributions{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:470px){.sim-compare-form{grid-template-columns:minmax(0,1fr)}}

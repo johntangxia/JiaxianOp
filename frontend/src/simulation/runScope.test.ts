@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchForRequest, inheritRun, simulationExportUrl, switchBoard } from './runScope';
+import { batchForRequest, inheritRun, simulationExportUrl, switchBoard, normalizedSimulationId } from './runScope';
 
 const run = '12345678-1234-4001-b123-123456789abc';
 
@@ -19,5 +19,6 @@ describe('simulation read scopes', () => {
     expect(inheritRun('/growth',{},run)).toBeUndefined();
     expect(inheritRun('/channels',{ runId: '' },run)).toBeUndefined();
     expect(switchBoard('/accounts/41')).toBe('/channels');
+    expect(normalizedSimulationId(run.toUpperCase())).toBe(run);
   });
 });

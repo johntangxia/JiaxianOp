@@ -39,6 +39,7 @@ export interface SimulationSummary {
   repliedQuestions: number;
   eligibleReaders: number;
   returningReaders: number;
+  discussionReturningReaders: number;
   sources: Record<string, number>;
   activities: Record<string, number>;
 }
@@ -63,8 +64,19 @@ export interface SimulationCatalog {
 }
 export interface SimulationTemplate { id: string; name: string; config: SimulationConfig; updatedAt: string }
 
+export interface ComparisonValue { value: number | null; numerator: number; denominator: number | null }
+export interface SimulationComparison {
+  baseline: SimulationRun;
+  variant: SimulationRun;
+  changes: { field: string; baseline: unknown; variant: unknown }[];
+  metrics: { key: string; label: string; unit: 'count' | 'average' | 'percent'; baseline: ComparisonValue;
+    variant: ComparisonValue; delta: number | null }[];
+}
+
 const root = '/api/community/operations/simulations';
 export const simulationApi = {
+  compare: (baselineRunId: string, variantRunId: string) =>
+    getJson<SimulationComparison>(root + '/compare', { baselineRunId, variantRunId }),
   catalog: () => getJson<SimulationCatalog>(root + '/scenarios'),
   unlock: (key: string) => sendJson<{ canOperate: boolean }>('POST', root + '/operator', { body: { key } }),
   runs: () => getJson<SimulationRun[]>(root + '/runs'),

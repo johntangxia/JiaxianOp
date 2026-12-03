@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { viewer } from "../community/state";
+import { activeSimulation, simulationRunQuery, supportsSimulationPage } from "../simulation/runScope";
 import { canOpenSimulationSettings, settingsPath } from "../views/simulation/settingsModel";
 import { dashboardGroups, dashboardSection, type DashboardGroupId } from "./dashboardNavigation";
 
@@ -99,7 +100,8 @@ onBeforeUnmount(() => {
         >
           <li v-for="link in group.links" :key="link.path">
             <RouterLink
-              :to="link.path"
+              :to="{ path: link.path, query: supportsSimulationPage(link.path) ? simulationRunQuery()
+                : activeSimulation && link.path !== settingsPath ? { simulationExit: '1' } : {} }"
               :class="{ 'current-link': active?.path === link.path }"
               :aria-current="active?.path === link.path ? (route.path === link.path ? 'page' : 'location') : undefined"
               @click="followLink"

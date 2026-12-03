@@ -31,14 +31,16 @@ public class SimulationRunController {
     private final CommunityViewer viewers;
     private final SimulationAccess access;
     private final ChannelCatalog channels;
+    private final SimulationComparisonService comparison;
 
     public SimulationRunController(SimulationRunStore store, SimulationRunService jobs,
-                                   CommunityViewer viewers, SimulationAccess access, ChannelCatalog channels) {
+                                   CommunityViewer viewers, SimulationAccess access, ChannelCatalog channels, SimulationComparisonService comparison) {
         this.store = store;
         this.jobs = jobs;
         this.viewers = viewers;
         this.access = access;
         this.channels = channels;
+        this.comparison = comparison;
     }
 
     @GetMapping("/scenarios")
@@ -59,6 +61,13 @@ public class SimulationRunController {
             throw new ResponseStatusException(FORBIDDEN,"演示运营口令无效或尚未配置");
         }
         return Map.of("canOperate",true);
+    }
+
+    @GetMapping("/compare")
+    public SimulationComparisonService.Comparison compare(HttpServletRequest request,
+        @RequestParam UUID baselineRunId,@RequestParam UUID variantRunId) {
+        demo(request);
+        return comparison.read(baselineRunId,variantRunId);
     }
 
     @GetMapping("/runs")

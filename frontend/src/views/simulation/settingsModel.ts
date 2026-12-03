@@ -1,6 +1,7 @@
 import type { SimulationFunnel } from '../../api/simulation';
 
 export const settingsPath = '/operations/settings/simulation';
+export const comparisonPath = settingsPath + '/compare';
 export const runPath = (id: string) => settingsPath + '/runs/' + id;
 export const scenarioLabels = {
   TRAFFIC: '外部导流与流向', DISCUSSION: '专家讨论与回访', IMPROVEMENT: '频道差距与改进对比',
@@ -17,7 +18,7 @@ export const activityLabels = {
   detailRecommend: '内容详情页内推荐', expert: '专家主页', search: '一站式搜索', oldHome: '旧首页', other: '其他',
 };
 export const probabilityFields = {
-  recommendationClickBps: '文末推荐点击概率', questionBps: '提出讨论概率', replyBps: '专家回复概率', returnBps: '回复后回访概率',
+  recommendationClickBps: '文末推荐点击概率', questionBps: '提出讨论概率', replyBps: '专家回复概率', returnBps: '次日回到原讨论概率',
 } satisfies Partial<Record<keyof SimulationFunnel, string>>;
 
 export function canOpenSimulationSettings(viewer?: { available: boolean; demo: boolean } | null) {

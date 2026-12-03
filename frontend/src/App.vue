@@ -11,12 +11,12 @@ import { loadCommunityViewer, viewer } from "./community/state";
 import { ApiError } from "./api/http";
 import { getPageGuidance } from "./guidance/catalog";
 import SimulationBatchBar from "./views/simulation/SimulationBatchBar.vue";
-import { activeSimulation, supportsSimulationPage } from "./simulation/runScope";
+import { activeSimulation, normalizedSimulationId, simulationRunQuery, supportsSimulationPage } from "./simulation/runScope";
 
 const route = useRoute();
 const router = useRouter();
 const showSimulationPicker = computed(() => viewer.value?.demo === true && supportsSimulationPage(route.path));
-const requestedSimulation = computed(() => showSimulationPicker.value ? String(route.query.runId ?? "") : "");
+const requestedSimulation = computed(() => showSimulationPicker.value ? normalizedSimulationId(route.query.runId) ?? String(route.query.runId ?? "") : "");
 const simulationReady = computed(() => !requestedSimulation.value || activeSimulation.value?.runId === requestedSimulation.value);
 const managementReturn = computed(() => typeof route.query.returnTo === "string" && /^\/management(?:\?|$)/.test(route.query.returnTo) ? route.query.returnTo : null);
 const guidance = createGuidanceController();
@@ -49,7 +49,7 @@ watch(() => route.meta.community, community => {
     <el-container v-else-if="operationsAccess === 'ready' && systemAllowed" direction="vertical" class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
       <el-header height="54px" class="app-header">
         <div class="app-identity">
-          <RouterLink to="/" class="brand-name">稼先社区</RouterLink>
+          <RouterLink :to="{ path: '/', query: simulationRunQuery() }" class="brand-name">稼先社区</RouterLink>
           <span class="brand-description">运营分析看板</span>
           <span v-if="route.name !== 'visit-flow'" class="page-title">{{ route.meta.title }}</span>
         </div>

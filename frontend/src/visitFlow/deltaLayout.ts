@@ -42,7 +42,8 @@ export function layoutFlowGraph(graph: FlowGraph, bounds: Bounds, detail = false
     x: stageCount === 1 ? width / 2 : GUTTER + index * (width - 2 * GUTTER) / (stageCount - 1),
   }));
   const compact = !detail && bounds.width <= 900;
-  const top = detail ? 97 : compact ? 38 : 53;
+  // Reserve the heading row and the space occupied by the highest middle-node label.
+  const top = detail ? 97 : 53;
   const bottom = compact ? 19 : 29;
   const laneGap = detail ? 15 : compact ? 1.7 : 2.25;
   const nodeGap = detail ? 32 : compact ? 18 : 25;

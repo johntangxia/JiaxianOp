@@ -9,7 +9,7 @@ describe("顶部分组导航", () => {
     const links = dashboardGroups.flatMap(group => group.links.map(link => link.path));
     expect(new Set(links).size).toBe(links.length);
     expect([...links].sort()).toEqual([
-      "/", "/management", "/channels", "/visit-flow", "/contest", "/compare",
+      "/", "/management", "/operations/settings/simulation", "/channels", "/visit-flow", "/contest", "/compare",
       "/readers", "/creators", "/users", "/growth", "/leaderboard", "/kol",
       "/admin/simulator", "/admin/points-config", "/admin/playbook",
     ].sort());

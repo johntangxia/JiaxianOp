@@ -80,6 +80,23 @@ docker compose --profile community-demo up -d --build community-web
 
 「我的 → 运营分析平台」默认向 Demo 浏览者开放。社区 Demo 使用 `jiaxian_community_demo`、Redis 库 2 和独立的 Kafka 配置。应用只绑定本机端口，历史模拟器与管理写入口受限。历史分析演示仍通过 [8090](http://localhost:8090/) 访问。社区分析可用 `scripts/smoke-community.py` 对账。它会创建一篇带有验收标记的样例文章。
 
+### 全模拟运营任务
+
+从「我的 → 运营分析平台 → 运营工具 → 运营设置」进入模拟任务。普通 Demo 浏览者可查看成功批次。运营人员使用本地实例配置的演示运营口令解锁任务操作。
+
+用一个至少 24 字符的随机口令启用任务操作。可将口令保存在本地权限为 `0600` 的文件，并在启动时读取。以下变量只传给社区 Demo 服务。
+
+```bash
+umask 077
+mkdir -p "$HOME/.config/JiaxianOp"
+openssl rand -hex 24 > "$HOME/.config/JiaxianOp/simulation-operator-key"
+COMMUNITY_SIMULATION_OPERATOR_KEY="$(cat "$HOME/.config/JiaxianOp/simulation-operator-key")" \
+  docker compose --profile community-demo up -d --build community-web
+python3 scripts/smoke-simulation.py --operator-key-file "$HOME/.config/JiaxianOp/simulation-operator-key"
+```
+
+仅在初次配置时生成口令。后续启动读取同一文件。运行冒烟会在社区 Demo 中留下两组各 1,000 次的合成访问批次。使用「复制参数为新任务」调整单个条件，并在「对比批次」查看结果。看板的「数据范围」可切换成功批次，归档仅隐藏选中批次，保留其数据。首版批次支持总览、访问流向、频道驾驶舱及相关详情、读者分析、创作者分析和积分排行榜。单次任务上限为 3,000 次访问、300 名虚构成员、120 篇内容和 31 天。
+
 正式环境使用 `community-live` profile，设置独立的 `COMMUNITY_DB_URL`、`COMMUNITY_DB_USERNAME`、`COMMUNITY_DB_PASSWORD`，以及 `COMMUNITY_OIDC_ISSUER`、`COMMUNITY_OIDC_CLIENT_ID`、`COMMUNITY_OIDC_CLIENT_SECRET`。回调路径为 `/login/oauth2/code/community`，企业身份按 `issuer|subject` 预置到 `community_member`，角色为 `MEMBER`、`OPERATOR` 或 `ADMIN`。部署使用 HTTPS，入口代理应保留实际域名与协议供 OAuth 回调使用。可在 `COMMUNITY_SOURCE_HOSTS` 中用逗号分隔配置 `主机名=入口键`，如 `welink.huaweicloud.com=welink`。企业入口未配置时归入其他网站，未能识别且带分享标记的来访归入待确认。
 
 ## 开发模式
