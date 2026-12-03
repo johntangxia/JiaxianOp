@@ -1,13 +1,8 @@
 import type { Visit } from './flow';
 
-export type FlowPath = { key: string; path: readonly string[]; count: number };
-export type FlowRanking = {
-  total: number;
-  top: FlowPath[];
-  other: FlowPath[];
-  topCount: number;
-  otherCount: number;
-};
+type PathCount = { key: string; path: readonly string[]; count: number };
+export type FlowPath = PathCount & { rank: number };
+export type FlowRanking = { total: number; paths: FlowPath[] };
 export type FlowNode = { key: string; id: string; step: number; count: number };
 export type FlowLink = {
   key: string;
@@ -17,20 +12,22 @@ export type FlowLink = {
   count: number;
 };
 export type FlowGraph = {
-  paths: FlowPath[];
+  paths: readonly FlowPath[];
   nodes: FlowNode[];
   links: FlowLink[];
   startStep: number;
 };
 
-const TOP_PATHS = 5;
+export function flowPathCode(path: FlowPath): string {
+  return `P${String(path.rank).padStart(2, '0')}`;
+}
 
 export function rankFlowPaths(
   visits: readonly Visit[],
   prefix: readonly string[],
   steps = 3,
 ): FlowRanking {
-  const ranked = new Map<string, FlowPath>();
+  const ranked = new Map<string, PathCount>();
   const length = Math.max(1, prefix.length) + steps;
   let total = 0;
   for (const visit of visits) {
@@ -50,19 +47,33 @@ export function rankFlowPaths(
   const paths = [...ranked.values()].sort((a, b) => {
     return b.count - a.count || (a.key < b.key ? -1 : Number(a.key > b.key));
   });
-  const top = paths.slice(0, TOP_PATHS);
-  const topCount = top.reduce((sum, row) => sum + row.count, 0);
-  return { total, top, other: paths.slice(TOP_PATHS), topCount, otherCount: total - topCount };
+  return { total, paths: paths.map((path, index) => ({ ...path, rank: index + 1 })) };
+}
+
+export function selectDetailPaths(
+  paths: readonly FlowPath[],
+  selected: FlowPath,
+  startStep: number,
+): FlowPath[] {
+  // Compare routes that actually pass through the same node in the current step.
+  for (let step = startStep + 1; step < selected.path.length; step++) {
+    const id = selected.path[step];
+    const peers = paths.filter(path => path !== selected && path.path[step] === id);
+    if (!peers.length) continue;
+
+    const anchor = peers.find(path => path.path[0] !== selected.path[0]) ?? peers[0];
+    const siblings = peers.filter(path => path !== anchor && path.path[0] === anchor.path[0]);
+    const remaining = peers.filter(path => path.path[0] !== anchor.path[0]);
+    return [selected, anchor, ...[...siblings, ...remaining].slice(0, 2)].sort((a, b) => a.rank - b.rank);
+  }
+  return [selected];
 }
 
 export function buildFlowGraph(
-  ranking: FlowRanking,
+  paths: readonly FlowPath[],
   prefix: readonly string[],
-  extraKey?: string,
 ): FlowGraph {
   const startStep = Math.max(0, prefix.length - 1);
-  const extra = ranking.other.find(path => path.key === extraKey);
-  const paths = extra ? [...ranking.top, extra] : ranking.top;
   const nodes = new Map<string, FlowNode>();
   const links: FlowLink[] = [];
 

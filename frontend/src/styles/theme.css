@@ -21,37 +21,6 @@ body {
   min-height: 100vh;
 }
 
-.app-aside {
-  background: #1f2a44;
-  color: #fff;
-}
-
-.app-aside .brand {
-  padding: 20px 20px 16px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.app-aside .brand small {
-  font-size: 12px;
-  font-weight: 400;
-  color: #aab4cc;
-}
-
-.app-menu {
-  border-right: none;
-  background: transparent;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: #d6dcec;
-  --el-menu-hover-bg-color: #2a3858;
-  --el-menu-active-color: #fff;
-}
-
-.app-menu .el-menu-item.is-active {
-  background: var(--color-primary);
-}
-
 .app-header {
   display: flex;
   align-items: center;
@@ -99,14 +68,6 @@ body {
 
 .rate-none {
   color: var(--color-text-muted);
-}
-
-.app-menu .el-sub-menu__title:hover {
-  background: #2a3858;
-}
-
-.app-menu .el-sub-menu .el-menu-item {
-  background: transparent;
 }
 
 .score-high {

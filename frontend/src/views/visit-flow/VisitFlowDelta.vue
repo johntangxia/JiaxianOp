@@ -1,35 +1,51 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import type { FlowGraph } from '../../visitFlow/deltaModel';
+import { buildFlowGraph, flowPathCode, type FlowPath } from '../../visitFlow/deltaModel';
 import { layoutFlowGraph } from '../../visitFlow/deltaLayout';
 import { labels } from '../../visitFlow/flow';
+import { pipeColor } from '../../visitFlow/pipeColor';
 
 const props = defineProps<{
-  graph: FlowGraph;
+  paths: readonly FlowPath[];
+  prefix: readonly string[];
   mainKey?: string;
   selectedKey?: string;
+  detail?: boolean;
 }>();
 const emit = defineEmits<{ select: [key: string] }>();
 const paused = defineModel<boolean>('paused', { required: true });
 const scrollRegion = ref<HTMLElement | null>(null);
-const width = ref(680);
+const width = ref(940);
 const reducedMotion = ref(false);
 let resizeObserver: ResizeObserver | undefined;
 let motionPreference: MediaQueryList | undefined;
 
-const countText = new Intl.NumberFormat('zh-CN');
-const layout = computed(() => layoutFlowGraph(props.graph, { width: width.value, height: 342 }));
+const number = new Intl.NumberFormat('zh-CN');
+const graph = computed(() => buildFlowGraph(props.paths, props.prefix));
+const layout = computed(() => layoutFlowGraph(graph.value, { width: width.value, height: 330 }, props.detail));
 const playing = computed(() => !paused.value && !reducedMotion.value && layout.value.links.length > 0);
-const selectedLinks = computed(() => layout.value.links.filter(link => link.pathKey === props.selectedKey));
-const ribbonOrder = computed(() => [
-  ...layout.value.links.filter(link => link.pathKey !== props.selectedKey),
-  ...selectedLinks.value,
-]);
-const routeLabels = computed(() => new Map(props.graph.paths.map(row => [
-  row.key,
-  `${row.path.map(id => labels[id] ?? id).join(' → ')} · ${countText.format(row.count)} 次`,
-])));
-const activeNodes = computed(() => new Set(selectedLinks.value.flatMap(link => [link.from, link.to])));
+const byKey = computed(() => new Map(props.paths.map(path => [path.key, path])));
+const pipes = computed(() => layout.value.pipes.map(pipe => {
+  const path = byKey.value.get(pipe.key)!;
+  return {
+    ...pipe,
+    code: flowPathCode(path),
+    color: pipeColor(path.path[0]),
+    title: `${flowPathCode(path)} · ${path.path.map(id => labels[id] ?? id).join(' → ')} · ${number.format(path.count)} 次`,
+    selected: path.key === props.selectedKey,
+    primary: path.key === props.mainKey,
+  };
+}).sort((a, b) =>
+  Number(a.selected) - Number(b.selected) || Number(a.primary) - Number(b.primary) || a.width - b.width,
+));
+const lastStep = computed(() => layout.value.stages[layout.value.stages.length - 1]?.step ?? graph.value.startStep);
+const labelSide = (step: number) => {
+  if (props.detail) return 0;
+  return step === graph.value.startStep ? -1 : step === lastStep.value ? 1 : 0;
+};
+const sharedNode = computed(() => layout.value.nodes.find(node =>
+  node.step > graph.value.startStep && node.laneCount > 1,
+));
 
 function syncMotionPreference() {
   reducedMotion.value = motionPreference?.matches ?? false;
@@ -56,160 +72,188 @@ onBeforeUnmount(() => {
 <template>
   <div class="delta">
     <div class="delta-toolbar">
-      <div class="delta-legend" aria-label="流向图图例">
-        <span><i class="main-mark"></i>流量最大路径</span>
-        <span><i class="branch-mark"></i>其他路径</span>
-        <span>带宽表示访问次数</span>
+      <slot name="scope" />
+      <div class="delta-actions">
+        <slot name="actions" />
+        <button
+          class="delta-play"
+          type="button"
+          :disabled="reducedMotion || !layout.links.length"
+          :aria-describedby="reducedMotion ? 'flow-motion-preference' : undefined"
+          @click="paused = !paused"
+        >{{ playing ? '暂停水流' : '播放水流' }}</button>
+        <span v-if="reducedMotion" id="flow-motion-preference" class="motion-note">系统已启用减少动态效果</span>
       </div>
-      <button
-        class="delta-play"
-        type="button"
-        :disabled="reducedMotion || !layout.links.length"
-        :aria-describedby="reducedMotion ? 'flow-motion-preference' : undefined"
-        @click="paused = !paused"
-      >
-        <span aria-hidden="true">{{ playing ? '⏸' : '▶' }}</span>
-        {{ playing ? '暂停水流' : '播放水流' }}
-      </button>
-      <span v-if="reducedMotion" id="flow-motion-preference" class="motion-note">系统已启用减少动态效果</span>
     </div>
-    <div
-      ref="scrollRegion"
-      class="delta-scroll"
-      role="region"
-      aria-label="汇流地图，可在窄屏横向滚动"
-      tabindex="0"
-    >
-      <div v-if="!layout.nodes.length" class="delta-empty">当前范围暂无访问路径</div>
-      <svg
-        v-else
-        class="delta-chart"
-        :width="layout.width"
-        :height="layout.height"
-        :viewBox="`0 0 ${layout.width} ${layout.height}`"
-        role="img"
-        aria-label="访问路径汇流图，流带宽度对应访问次数。请使用下方路径列表通过键盘选择。"
+
+    <div class="delta-surface">
+      <div
+        ref="scrollRegion"
+        class="delta-scroll"
+        role="region"
+        aria-label="汇流地图，可滚动查看完整画布"
+        tabindex="0"
       >
-        <g v-for="stage in layout.stages" :key="stage.step" class="stage-labels">
-          <line :x1="stage.x" y1="44" :x2="stage.x" :y2="layout.height - 17" />
-          <text :x="stage.x" y="28">{{ stage.step === 0 ? '外部入口' : `第 ${stage.step} 步` }}</text>
-        </g>
-        <g v-for="link in ribbonOrder" :key="link.key">
-          <path
-            class="ribbon"
-            :class="{
-              primary: link.pathKey === mainKey,
-              selected: link.pathKey === selectedKey,
-              quiet: selectedKey && selectedKey !== mainKey && link.pathKey !== selectedKey,
-            }"
-            :d="link.outline"
-            :data-route-key="link.pathKey"
-            @click="emit('select', link.pathKey)"
-          >
-            <title>{{ routeLabels.get(link.pathKey) }}</title>
-          </path>
-          <path
-            v-if="playing || link.pathKey === selectedKey"
-            class="water-texture"
-            :class="{ flowing: playing, emphasized: link.pathKey === selectedKey }"
-            :d="link.center"
-            :stroke-width="Math.min(link.pathKey === selectedKey ? 2.8 : 2, link.width * 0.45)"
-            aria-hidden="true"
-          />
-        </g>
-        <g
-          v-for="node in layout.nodes"
-          :key="node.key"
-          class="delta-node"
-          :class="{ 'on-route': activeNodes.has(node.key), terminal: node.id === 'end' }"
+        <div v-if="!layout.nodes.length" class="delta-empty">当前范围暂无访问路径</div>
+        <svg
+          v-else
+          id="visit-flow-chart"
+          class="delta-chart"
+          :width="layout.width"
+          :height="layout.height"
+          :viewBox="`0 0 ${layout.width} ${layout.height}`"
+          role="img"
+          aria-label="各入口用不同颜色标识，每条管道宽度对应访问次数。可用定位路径选择管道。"
         >
-          <rect :x="node.x" :y="node.y" :width="node.width" :height="node.height" rx="2" />
-          <text :x="node.x + node.width / 2" :y="node.y + node.height / 2 - 2" class="node-name">{{ labels[node.id] ?? node.id }}</text>
-          <text :x="node.x + node.width / 2" :y="node.y + node.height / 2 + 16" class="node-count">{{ countText.format(node.count) }} 次</text>
-        </g>
-      </svg>
+          <g v-for="stage in layout.stages" :key="stage.step" class="stage-labels">
+            <line :x1="stage.x" y1="38" :x2="stage.x" :y2="layout.height - 17" />
+            <text :x="stage.x" y="27">{{ stage.step === 0 ? '外部入口' : `第 ${stage.step} 步` }}</text>
+          </g>
+          <rect
+            v-for="node in layout.nodes"
+            :key="node.key"
+            class="node-box"
+            :x="node.x" :y="node.y" :width="node.width" :height="node.height"
+            rx="4"
+          />
+          <g
+            v-for="pipe in pipes"
+            :key="pipe.key"
+            :data-flow-pipe="pipe.code"
+            :data-selected="pipe.selected"
+            :style="{ '--pipe-color': pipe.color }"
+          >
+            <path
+              v-for="link in pipe.links"
+              :key="link.key"
+              class="pipe-cut"
+              :d="link.center"
+              :stroke-width="pipe.width + (detail ? 4 : pipe.selected ? 3.6 : 1.15)"
+            />
+            <path
+              class="ribbon"
+              :class="{ primary: pipe.primary, selected: pipe.selected }"
+              :d="pipe.center"
+              :stroke-width="pipe.width"
+              @click="emit('select', pipe.key)"
+            ><title>{{ pipe.title }}</title></path>
+            <path
+              v-if="playing || pipe.selected"
+              class="water-texture"
+              :class="{ flowing: playing, emphasized: pipe.selected }"
+              :d="pipe.center"
+              :stroke-width="Math.min(pipe.selected ? 2.6 : 2.1, pipe.width * .55)"
+              aria-hidden="true"
+            />
+          </g>
+          <g v-for="node in layout.nodes" :key="node.key" class="node-label">
+            <text
+              :x="node.x + node.width / 2 + labelSide(node.step) * (node.width / 2 + 8)"
+              :y="labelSide(node.step) ? node.y + node.height / 2 - 3 : node.y - 7"
+              :text-anchor="labelSide(node.step) === -1 ? 'end' : labelSide(node.step) === 1 ? 'start' : 'middle'"
+              class="node-name"
+              :style="{ fill: node.step === 0 ? pipeColor(node.id) : undefined }"
+            >
+              {{ labels[node.id] ?? node.id }}
+              <tspan v-if="detail && !labelSide(node.step)" class="node-count"> · {{ number.format(node.count) }} 次</tspan>
+              <tspan
+                v-if="labelSide(node.step)"
+                :x="node.x + node.width / 2 + labelSide(node.step) * (node.width / 2 + 8)"
+                dy="15"
+                class="node-count"
+              >{{ number.format(node.count) }} 次</tspan>
+            </text>
+          </g>
+          <g v-if="detail" class="pipe-identities" aria-hidden="true">
+            <g v-for="pipe in pipes" :key="pipe.key" :fill="pipe.color">
+              <text :x="pipe.start.x - 8" :y="pipe.start.y + 4" text-anchor="end">{{ pipe.code }}</text>
+              <text :x="pipe.end.x + 8" :y="pipe.end.y + 4">{{ pipe.code }}</text>
+            </g>
+            <text
+              v-if="sharedNode"
+              class="detail-guide"
+              :x="sharedNode.x + sharedNode.width / 2" :y="sharedNode.y - 31"
+            >共用节点 · 各走一槽</text>
+          </g>
+        </svg>
+      </div>
+      <div class="delta-legend" aria-label="流向图图例">
+        <span><i class="width-mark"></i>粗细表示访问次数</span>
+        <span><i class="cross-mark"></i>交叉处留白</span>
+        <span><i class="lane-mark"></i>共享节点内分道</span>
+        <span v-if="layout.width > width" class="scroll-hint">左右滑动查看完整画布 →</span>
+      </div>
     </div>
-    <p v-if="layout.nodes.length && layout.width > width" class="delta-note scroll-hint">左右滑动查看完整流向 →</p>
-    <p class="delta-note">节点次数仅统计图中流带。结束访问停在实际发生的步骤。</p>
   </div>
 </template>
 
 <style scoped>
 .delta { min-width: 0; }
-.delta-toolbar, .delta-legend {
+.delta-toolbar, .delta-actions, .delta-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px 14px;
 }
-.delta-toolbar { justify-content: space-between; margin-bottom: 12px; }
-.delta-legend { color: #49635f; font-size: 13px; }
-.delta-legend span { display: flex; align-items: center; gap: 6px; }
-.delta-legend i { width: 17px; height: 5px; border-radius: 3px; }
-.main-mark { background: #147969; }
-.branch-mark { background: #89c2b7; }
+.delta-toolbar { justify-content: space-between; margin-bottom: 11px; }
 .delta-play {
-  padding: 7px 12px;
-  border: 1px solid #c1ddd5;
+  padding: 7px 10px;
+  border: 1px solid var(--flow-line);
   border-radius: 7px;
   background: #fff;
-  color: #126c5c;
+  color: var(--flow-ink);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  white-space: nowrap;
 }
-.delta-play:hover:not(:disabled) { background: #eaf6f2; }
-.delta-play:disabled { color: #586c68; cursor: default; }
-.motion-note { font-size: 12px; color: #586c68; }
-.delta-scroll {
-  overflow-x: auto;
-  border: 1px solid #d3e5df;
-  border-radius: 12px;
-  background: #fff;
-}
+.delta-play:hover:not(:disabled) { background: #eaf5f2; color: var(--flow-accent); }
+.delta-play:disabled { color: var(--flow-muted); cursor: default; }
+.motion-note { font-size: 12px; color: var(--flow-muted); }
+.delta-surface { border: 1px solid var(--flow-line); border-radius: 12px; background: #fff; overflow: hidden; }
+.delta-scroll { overflow-x: auto; }
+.delta-scroll:focus-visible { outline: 2px solid var(--flow-accent); outline-offset: -2px; }
 .delta-chart { display: block; max-width: none; }
-.delta-empty { min-height: 200px; display: grid; place-items: center; color: #586c68; }
-.delta-note { margin: 9px 0 0; color: #536d68; font-size: 12px; }
-.scroll-hint { color: #126c5c; }
-.stage-labels line { stroke: #e8f2ee; stroke-dasharray: 3 5; }
-.stage-labels text { fill: #486860; font-size: 13px; font-weight: 600; text-anchor: middle; }
-.ribbon { fill: #89c2b7; fill-opacity: .79; transition: fill-opacity .18s; cursor: pointer; }
-.ribbon.primary { fill: #147969; }
-.ribbon.quiet { fill-opacity: .35; }
-.ribbon.selected { fill: #238f7d; fill-opacity: .96; }
-.ribbon.primary.selected { fill: #147969; }
-.ribbon:hover { fill-opacity: 1; }
+.delta-empty { min-height: 200px; display: grid; place-items: center; color: var(--flow-muted); }
+.stage-labels line { stroke: #dbe6ed; stroke-dasharray: 3 5; }
+.stage-labels text { fill: var(--flow-muted); font-size: 13px; font-weight: 650; text-anchor: middle; }
+.node-box { fill: #edf5f8; stroke: #d6e5ed; }
+.pipe-cut, .ribbon, .water-texture { fill: none; }
+.pipe-cut { stroke: #fff; pointer-events: none; }
+.ribbon { stroke: var(--pipe-color); stroke-opacity: .67; cursor: pointer; }
+.ribbon.primary { stroke-opacity: .94; }
+.ribbon.selected, .ribbon:hover { stroke-opacity: 1; }
 .water-texture {
   pointer-events: none;
-  fill: none;
-  stroke: #226f63;
-  stroke-opacity: .48;
+  stroke: #f1fff8;
+  stroke-opacity: .64;
   stroke-linecap: round;
-  stroke-dasharray: 5 11;
+  stroke-dasharray: 5 13;
 }
-.water-texture.emphasized { stroke: #e5fff6; stroke-opacity: .95; }
+.water-texture.emphasized { stroke-opacity: .97; }
 .water-texture.flowing { animation: stream 1.45s linear infinite; }
 @keyframes stream {
   from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -32; }
+  to { stroke-dashoffset: -36; }
 }
-.delta-node { pointer-events: none; }
-.delta-node rect { fill: #72a89d; }
-.delta-node.on-route rect { fill: #126c5c; }
-.delta-node.terminal rect { fill: #6d817c; }
-.delta-node text {
-  fill: #183936;
-  text-anchor: middle;
-  stroke: #fff;
-  stroke-width: 5px;
-  stroke-linejoin: round;
+.node-label, .pipe-identities { pointer-events: none; }
+.node-label text, .pipe-identities text {
   paint-order: stroke fill;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
-.node-name { font-size: 13px; font-weight: 650; }
-.delta-node .node-count { font-size: 12px; fill: #385852; }
+.node-name { fill: var(--flow-ink); font-size: 12px; font-weight: 650; }
+.node-count { fill: var(--flow-muted); font-size: 11px; font-weight: 400; }
+.pipe-identities { font-size: 11px; font-weight: 750; }
+.detail-guide { fill: var(--flow-accent); text-anchor: middle; }
+.delta-legend { padding: 9px 12px; border-top: 1px solid var(--flow-line); color: var(--flow-muted); font-size: 12px; }
+.delta-legend span { display: flex; align-items: center; gap: 6px; }
+.delta-legend i { width: 17px; height: 6px; border-radius: 2px; }
+.width-mark { background: #397f71; }
+.delta-legend .cross-mark { height: 10px; background: linear-gradient(128deg, #52938a 25%, #fff 25% 42%, #6495c1 42% 58%, #fff 58% 75%, #52938a 75%); }
+.delta-legend .lane-mark { height: 10px; background: linear-gradient(#52938a 33%, transparent 33% 67%, #397fba 67%); }
+.scroll-hint { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .ribbon { transition: none; }
   .water-texture.flowing { animation: none; }
 }
 </style>

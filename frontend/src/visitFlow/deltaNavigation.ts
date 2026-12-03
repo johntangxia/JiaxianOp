@@ -4,15 +4,13 @@ import type { Visit } from './flow';
 type FlowScope = {
   prefix: readonly string[];
   selectedKey?: string;
-  otherOpen: boolean;
-  otherLimit: number;
+  detailOpen: boolean;
 };
 
 export type FlowNavigation = FlowScope & { history: readonly FlowScope[] };
-export const OTHER_PAGE_SIZE = 8;
 
 function freshScope(prefix: readonly string[]): FlowScope {
-  return { prefix, otherOpen: false, otherLimit: OTHER_PAGE_SIZE };
+  return { prefix, detailOpen: false };
 }
 
 export function initialFlowNavigation(): FlowNavigation {
