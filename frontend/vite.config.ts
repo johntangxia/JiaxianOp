@@ -17,6 +17,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": apiTarget,
+      "/oauth2/authorization": apiTarget,
+      "/login/oauth2/code": apiTarget,
     },
   },
   build: {

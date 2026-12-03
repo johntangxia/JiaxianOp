@@ -1,0 +1,36 @@
+community:
+  mode: live
+spring:
+  datasource:
+    url: ${COMMUNITY_DB_URL}
+    username: ${COMMUNITY_DB_USERNAME}
+    password: ${COMMUNITY_DB_PASSWORD}
+  data:
+    redis:
+      database: ${COMMUNITY_REDIS_DATABASE:3}
+  security:
+    oauth2:
+      client:
+        registration:
+          community:
+            provider: community
+            client-id: ${COMMUNITY_OIDC_CLIENT_ID}
+            client-secret: ${COMMUNITY_OIDC_CLIENT_SECRET}
+            scope: openid,profile
+        provider:
+          community:
+            issuer-uri: ${COMMUNITY_OIDC_ISSUER}
+  kafka:
+    consumer:
+      group-id: jiaxian-community-live
+realtime:
+  topic: jiaxian-community-live
+  consumer:
+    auto-startup: false
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        same-site: lax

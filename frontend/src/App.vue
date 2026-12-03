@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import { useRoute, useRouter } from "vue-router";
 import DashboardNavigation from "./navigation/DashboardNavigation.vue";
@@ -7,6 +7,8 @@ import HealthBadge from "./components/HealthBadge.vue";
 import GuidanceButton from "./components/GuidanceButton.vue";
 import GuidanceDrawer from "./components/GuidanceDrawer.vue";
 import { createGuidanceController, guidanceKey } from "./guidance/context";
+import { loadCommunityViewer, viewer } from "./community/state";
+import { ApiError } from "./api/http";
 import { getPageGuidance } from "./guidance/catalog";
 
 const route = useRoute();
@@ -16,18 +18,33 @@ const guidance = createGuidanceController();
 provide(guidanceKey, guidance);
 watch(() => route.path, () => guidance.routeChanged(), { flush: "sync" });
 const pageGuidance = computed(() => getPageGuidance(String(route.name ?? ""), guidance.state.tabRoute === route.name ? guidance.state.tab ?? undefined : undefined));
+
+const operationsAccess = ref<"loading" | "ready" | "login" | "denied" | "error">("loading");
+async function checkOperations() {
+  try {
+    const member = await loadCommunityViewer();
+    operationsAccess.value = member.canOpenOperations ? "ready" : "denied";
+  } catch (error) {
+    operationsAccess.value = error instanceof ApiError && error.status === 401 ? "login"
+      : error instanceof ApiError && error.status === 403 ? "denied" : "error";
+  }
+}
+watch(() => route.meta.community, community => {
+  if (!community) void checkOperations();
+}, { immediate: true });
 </script>
 
 <template>
   <el-config-provider :locale="zhCn">
-    <el-container direction="vertical" class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
+    <router-view v-if="route.meta.community" />
+    <el-container v-else-if="operationsAccess === 'ready'" direction="vertical" class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
       <el-header height="54px" class="app-header">
         <div class="app-identity">
           <RouterLink to="/" class="brand-name">稼先社区</RouterLink>
           <span class="brand-description">运营分析看板</span>
           <span v-if="route.name !== 'visit-flow'" class="page-title">{{ route.meta.title }}</span>
         </div>
-        <div class="header-actions"><GuidanceButton v-if="pageGuidance" :id="pageGuidance" :label="String(route.meta.title ?? '看板')" page /><HealthBadge /></div>
+        <div class="header-actions"><RouterLink v-if="viewer?.available" to="/community">返回社区</RouterLink><GuidanceButton v-if="pageGuidance" :id="pageGuidance" :label="String(route.meta.title ?? '看板')" page /><HealthBadge /></div>
       </el-header>
       <DashboardNavigation />
       <el-main>
@@ -39,11 +56,20 @@ const pageGuidance = computed(() => getPageGuidance(String(route.name ?? ""), gu
         <router-view />
       </el-main>
     </el-container>
+    <main v-else class="ops-access">
+      <p v-if="operationsAccess === 'loading'">正在确认看板权限…</p>
+      <p v-else-if="operationsAccess === 'login'">请先登录，运营看板仅向授权人员开放。</p>
+      <p v-else-if="operationsAccess === 'denied'">当前账号没有运营权限。</p>
+      <p v-else>暂时无法确认看板权限。</p>
+      <RouterLink to="/community">返回稼先社区</RouterLink>
+      <button v-if="operationsAccess === 'error'" type="button" @click="checkOperations">重试</button>
+    </main>
     <GuidanceDrawer />
   </el-config-provider>
 </template>
 
 <style scoped>
+.ops-access { padding: 24px; }
 .app-header { padding-inline: 17px; }
 .app-identity, .header-actions { display: flex; align-items: center; gap: 12px; }
 .app-identity { min-width: 0; }

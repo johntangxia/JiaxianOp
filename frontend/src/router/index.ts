@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
 
+import { communityRoutes } from "../community/communityRoutes";
+
 export default createRouter({
   history: createWebHistory(),
   routes: [
+    communityRoutes,
     { path: "/management", name: "management", component: () => import("../views/management/ManagementView.vue"), meta: { title: "管理者看板" } },
     { path: "/visit-flow", name: "visit-flow", component: () => import("../views/VisitFlowView.vue"), meta: { title: "访问流向" } },
     { path: "/", name: "overview", component: () => import("../views/OverviewView.vue"), meta: { title: "总览看板" } },

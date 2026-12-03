@@ -111,8 +111,15 @@ public class HistoricalBackfillService {
         this.jdbc = jdbc;
     }
 
+    @org.springframework.beans.factory.annotation.Value("${community.mode:legacy}")
+    private String deploymentMode = "legacy";
+
     @Transactional
     public void runBackfill(SimulationConfig config) {
+        if (!deploymentMode.equals("legacy")) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "社区实例禁止模拟回填");
+        }
         clearPreviousSimulationData();
 
         Random random = new Random(config.getRandomSeed());

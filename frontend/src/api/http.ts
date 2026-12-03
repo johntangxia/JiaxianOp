@@ -27,6 +27,12 @@ export async function getJson<T>(path: string, params?: QueryParams): Promise<T>
   return (await response.json()) as T;
 }
 
+let csrfToken: string | null = null;
+
+export function setCsrfToken(token: string | null) {
+  csrfToken = token;
+}
+
 export interface SendOptions {
   params?: QueryParams;
   body?: unknown;
@@ -47,13 +53,15 @@ async function parseBody<T>(response: Response): Promise<T> {
 
 /** POST / PUT / DELETE：有 body 时按 JSON 发送；错误处理与 getJson 一致。 */
 export async function sendJson<T>(
-  method: "POST" | "PUT" | "DELETE",
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   options: SendOptions = {},
 ): Promise<T> {
-  const init: RequestInit = { method };
+  const headers: Record<string, string> = {};
+  const init: RequestInit = { method, headers };
+  if (csrfToken) headers["X-XSRF-TOKEN"] = csrfToken;
   if (options.body !== undefined) {
-    init.headers = { "Content-Type": "application/json" };
+    headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(options.body);
   }
   const response = await fetch(path + buildQuery(options.params), init);

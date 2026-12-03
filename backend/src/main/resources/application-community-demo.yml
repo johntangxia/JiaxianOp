@@ -1,0 +1,22 @@
+community:
+  mode: demo
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jiaxian_community_demo}
+  data:
+    redis:
+      database: 2
+  kafka:
+    consumer:
+      group-id: jiaxian-community-demo
+realtime:
+  topic: jiaxian-community-demo
+  consumer:
+    auto-startup: false
+analytics:
+  kol:
+    schedule:
+      enabled: false
+  growth:
+    schedule:
+      enabled: false

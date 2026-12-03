@@ -8,6 +8,7 @@ RUN npm run build
 
 # ---- 运行阶段：Nginx 托管静态资源，并把 /api 反向代理给后端 ----
 FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV JX_BACKEND=backend NGINX_ENVSUBST_FILTER=^JX_BACKEND$
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /build/dist /usr/share/nginx/html
 EXPOSE 80

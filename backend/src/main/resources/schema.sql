@@ -296,3 +296,10 @@ CREATE TABLE IF NOT EXISTS growth_task_review (
     reviewed_at TIMESTAMP NOT NULL,
     PRIMARY KEY (task_id, completion_version)
 );
+
+CREATE TABLE IF NOT EXISTS community_member (
+    subject VARCHAR(512) PRIMARY KEY,
+    employee_id BIGINT NOT NULL UNIQUE REFERENCES employee(id) ON DELETE CASCADE,
+    account_id BIGINT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    role VARCHAR(16) NOT NULL CHECK (role IN ('MEMBER','OPERATOR','ADMIN'))
+);
