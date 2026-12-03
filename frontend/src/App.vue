@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import { useRoute, useRouter } from "vue-router";
 import HealthBadge from "./components/HealthBadge.vue";
@@ -10,10 +10,12 @@ import { getPageGuidance } from "./guidance/catalog";
 
 const route = useRoute();
 const router = useRouter();
+const flowMenuOpen = ref(false);
 const managementReturn = computed(() => typeof route.query.returnTo === "string" && /^\/management(?:\?|$)/.test(route.query.returnTo) ? route.query.returnTo : null);
 const guidance = createGuidanceController();
 provide(guidanceKey, guidance);
 watch(() => route.path, () => guidance.routeChanged(), { flush: "sync" });
+watch(() => route.path, () => { flowMenuOpen.value = false; });
 const pageGuidance = computed(() => getPageGuidance(String(route.name ?? ""), guidance.state.tabRoute === route.name ? guidance.state.tab ?? undefined : undefined));
 // 详情页高亮对应的一级菜单
 const activeMenu = computed(() => {
@@ -27,10 +29,18 @@ const activeMenu = computed(() => {
 
 <template>
   <el-config-provider :locale="zhCn">
-    <el-container class="app-shell">
+    <el-container class="app-shell" :class="{ 'visit-flow-shell': route.name === 'visit-flow' }">
       <el-aside width="200px" class="app-aside">
         <div class="brand">稼先社区<br /><small>运营分析看板</small></div>
-        <el-menu :default-active="activeMenu" :default-openeds="['admin']" router class="app-menu">
+        <button
+          v-if="route.name === 'visit-flow'"
+          class="flow-menu-toggle"
+          type="button"
+          :aria-expanded="flowMenuOpen"
+          aria-controls="app-navigation"
+          @click="flowMenuOpen = !flowMenuOpen"
+        >{{ flowMenuOpen ? '收起导航' : '展开导航' }}</button>
+        <el-menu id="app-navigation" :default-active="activeMenu" :default-openeds="['admin']" router class="app-menu" :class="{ 'flow-menu-open': flowMenuOpen }">
           <el-menu-item index="/management">管理者看板</el-menu-item>
           <el-menu-item index="/">总览看板</el-menu-item>
           <el-menu-item index="/channels">频道驾驶舱</el-menu-item>
@@ -74,4 +84,30 @@ const activeMenu = computed(() => {
 .management-return { display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;font-size:12px; }
 .header-actions { display: flex; align-items: center; gap: 14px; }
 .management-header .page-title { font-size:24px; letter-spacing:-.5px; }
+.visit-flow-shell > .el-container { min-width: 0; }
+.flow-menu-toggle { display: none; }
+@media (max-width: 680px) {
+  .visit-flow-shell { flex-direction: column; }
+  .visit-flow-shell .app-aside { position: relative; width: 100%; }
+  .visit-flow-shell .brand { padding: 10px 14px; font-size: 15px; }
+  .visit-flow-shell .brand br { display: none; }
+  .visit-flow-shell .brand small { margin-left: 8px; }
+  .visit-flow-shell .app-menu { display: none; }
+  .visit-flow-shell .flow-menu-open { display: block; max-height: 48vh; overflow-y: auto; }
+  .flow-menu-toggle {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    display: block;
+    border: 1px solid #6a7a9d;
+    border-radius: 6px;
+    padding: 5px 8px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+  }
+  .visit-flow-shell .app-header { padding: 0 12px; }
+  .visit-flow-shell .el-main { padding: 12px; }
+}
 </style>
