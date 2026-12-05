@@ -16,5 +16,18 @@ withDefaults(
 <style scoped>
 .async-block {
   min-height: 80px;
+  border-radius: var(--radius-card);
+  overflow: visible;
+}
+
+.async-block :deep(.el-loading-mask) {
+  background-color: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-card);
+}
+
+.async-block :deep(.el-empty) {
+  padding: 28px 0;
 }
 </style>

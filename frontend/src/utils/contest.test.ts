@@ -57,8 +57,8 @@ describe("medalClass and scoreColor", () => {
   });
 
   it("colours by score band", () => {
-    expect(scoreColor(80)).toBe("#1a9b56");
-    expect(scoreColor(50)).toBe("#2f6fed");
-    expect(scoreColor(10)).toBe("#9aa3b2");
+    expect(scoreColor(80)).toBe("#34c759");
+    expect(scoreColor(50)).toBe("#007aff");
+    expect(scoreColor(10)).toBe("#8e8e93");
   });
 });

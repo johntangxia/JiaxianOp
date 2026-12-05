@@ -25,7 +25,7 @@ const kindType: Record<TrendRow["kind"], "warning" | "primary" | "info"> = {
 </script>
 
 <template>
-  <div class="panel">
+  <div class="panel ios-stagger-in" style="--stagger: 2">
     <h3 class="panel-title">PV 趋势 <GuidanceButton id="metric.forecast" label="PV 趋势预测" /></h3>
     <BaseChart :option="option" height="360px" />
     <p class="muted">实线为实际值，空心点表示进行中的周期（数据还不完整）；虚线和浅色带为预测值及置信区间。</p>

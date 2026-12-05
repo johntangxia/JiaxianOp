@@ -62,7 +62,7 @@ const shortcuts = computed(() =>
   <div class="page">
     <AsyncBlock :loading="initializing" :error="initError" :empty="noData" empty-text="暂无数据，请先在后台回填并重算汇总">
       <div v-if="range" class="page">
-        <div class="panel bar">
+        <div class="lg-surface ios-filter-bar bar">
           <el-date-picker
             :model-value="picker"
             type="daterange"

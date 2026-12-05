@@ -40,6 +40,7 @@ export interface CommunityPost {
   title: string;
   body: string;
   coverUrl: string | null;
+  imageUrls?: string[];
   mediaUrl: string | null;
   durationSeconds: number | null;
   publishedAt: string;
@@ -47,7 +48,24 @@ export interface CommunityPost {
   replies: number;
 }
 export interface CommunityPage { items: CommunityPost[]; nextCursor: string | null }
-export interface CommunityHot { id: number; title: string; channelLabel: string; participants: number }
+export type CommunityBoardKind = 'all' | 'discussion' | 'video';
+export interface CommunityRanked {
+  id: number;
+  title: string;
+  channelLabel: string;
+  participants: number;
+  publishedAt: string;
+}
+export interface CommunityBoard {
+  kind: CommunityBoardKind;
+  source: 'RECENT' | 'DEMO_SAMPLE';
+  from: string;
+  asOf: string;
+  pinned: CommunityRanked | null;
+  items: CommunityRanked[];
+}
+export const communityTrendingBoard = (kind: CommunityBoardKind) =>
+  communityGet<CommunityBoard>('/trending/board', { kind });
 export interface CommunityLive {
   id: number; title: string; host: string; startsAt: string; endsAt: string;
   state: 'UPCOMING' | 'IN_PROGRESS' | 'ENDED' | 'REPLAY'; reserved: boolean; replayContentId: number | null;

@@ -36,7 +36,7 @@ function deltaClass(row: UserLifecycleStageRow): string {
   <AsyncBlock :loading="report.loading.value" :error="report.error.value" :empty="!!data && data.members === 0" empty-text="统计日还没有成员">
     <div v-if="data" class="page">
       <div class="kpis">
-        <div v-for="stage in data.stages" :key="stage.stage" class="panel kpi clickable" @click="emit('open-list', { stage: stage.stage })">
+        <div v-for="(stage, idx) in data.stages" :key="stage.stage" class="panel kpi clickable ios-specular-card ios-stagger-in ios-pressable" :style="{ '--stagger': idx }" @click="emit('open-list', { stage: stage.stage })">
           <div class="label"><span class="dot" :style="{ background: lifecycleColor(stage.stage) }" />{{ stage.label }}</div>
           <div class="value">{{ formatNumber(stage.count) }}</div>
           <div class="sub muted">{{ formatPercent(stage.share) }} · 较 30 天前 <span :class="deltaClass(stage)">{{ change(stage) }}</span></div>
@@ -93,14 +93,15 @@ function deltaClass(row: UserLifecycleStageRow): string {
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 .clickable {
   cursor: pointer;
 }
 .label {
-  color: var(--color-text-muted);
-  font-size: 13px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 560;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -113,35 +114,41 @@ function deltaClass(row: UserLifecycleStageRow): string {
 }
 .value {
   margin-top: 8px;
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 .sub {
   margin-top: 4px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .scroll {
   overflow-x: auto;
 }
 .heat {
   border-collapse: separate;
-  border-spacing: 3px;
+  border-spacing: 4px;
   width: 100%;
+  font-variant-numeric: tabular-nums;
 }
 .heat th {
   padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
   text-align: center;
   white-space: nowrap;
 }
 .heat td {
   padding: 8px 10px;
   text-align: center;
-  border-radius: 4px;
+  border-radius: 9px;
   min-width: 70px;
   font-size: 13px;
+  font-weight: 560;
 }
 .heat td.row-label {
   text-align: left;

@@ -53,7 +53,7 @@ function formatTime(time: string): string {
     <el-alert v-if="!valid" title="链接缺少内容或日期范围，请从账号详情进入" type="warning" show-icon :closable="false" />
     <template v-else-if="range">
       <DrillBreadcrumb :items="crumbs" />
-      <div v-if="data" class="panel head">
+      <div v-if="data" class="lg-surface ios-filter-bar head">
         <h2 class="name">内容 #{{ data.content.id }}</h2>
         <el-tag effect="plain">{{ data.content.type === "VIDEO" ? "视频" : "文章" }}</el-tag>
         <span class="muted">发布于 {{ formatTime(data.content.publishTime) }}</span>
@@ -100,13 +100,17 @@ function formatTime(time: string): string {
 .name {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .gran {
   margin-left: auto;
 }
 .link {
-  color: var(--color-primary);
+  color: var(--apple-blue);
   cursor: pointer;
+  font-weight: 600;
 }
 .author {
   margin-right: 8px;

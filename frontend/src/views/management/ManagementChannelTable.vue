@@ -47,4 +47,21 @@ function changeText(row: ManagedChannel) {
     <div class="table-footer"><span>按全站同类频道中位数比较 · 部门采用当前责任映射</span><el-button v-if="total.length>6" link type="primary" @click="expanded=!expanded">{{expanded?'收起':'展开全部 '+total.length+' 个频道'}}</el-button></div>
   </section>
 </template>
-<style scoped>.table-tools{display:flex;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}.table-footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:#8190a5}</style>
+<style scoped>
+.table-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+</style>

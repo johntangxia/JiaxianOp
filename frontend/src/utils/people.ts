@@ -14,12 +14,12 @@ export function userLink(id: number, asOf?: string): RouteLocationRaw {
 }
 
 const LIFECYCLE_COLORS: Record<UserLifecycleStageKey, string> = {
-  NEW: "#14a38b",
-  ACTIVE: "#2f6fed",
-  RETURNING: "#8b5cf6",
-  LAPSING: "#f08c2c",
-  CHURNED: "#d9363e",
-  DORMANT: "#9aa3b2",
+  NEW: "#34c759",
+  ACTIVE: "#007aff",
+  RETURNING: "#30b0c7",
+  LAPSING: "#ff9500",
+  CHURNED: "#ff3b30",
+  DORMANT: "#8e8e93",
 };
 
 export function lifecycleColor(stage: UserLifecycleStageKey): string {
@@ -44,11 +44,11 @@ export function lifecycleTagType(stage: UserLifecycleStageKey | null): "success"
 }
 
 const VALUE_COLORS: Record<UserValueSegmentKey, string> = {
-  CORE: "#8b5cf6",
-  ACTIVE: "#2f6fed",
-  TO_WAKE: "#f08c2c",
-  LOW_ACTIVE: "#14a38b",
-  SLEEPING: "#9aa3b2",
+  CORE: "#007aff",
+  ACTIVE: "#30b0c7",
+  TO_WAKE: "#ff9500",
+  LOW_ACTIVE: "#34c759",
+  SLEEPING: "#8e8e93",
 };
 
 export function valueColor(segment: UserValueSegmentKey): string {
@@ -69,12 +69,12 @@ export function valueTagType(segment: UserValueSegmentKey | null): "success" | "
 }
 
 const CREATOR_STAGE_COLORS: Record<CreatorStageKey, string> = {
-  INACTIVE: "#d5d9e0",
-  READER: "#9aa3b2",
-  INTERACTOR: "#2f6fed",
-  CREATOR: "#14a38b",
-  ACTIVE_CREATOR: "#f08c2c",
-  KOL: "#8b5cf6",
+  INACTIVE: "#d1d1d6",
+  READER: "#8e8e93",
+  INTERACTOR: "#30b0c7",
+  CREATOR: "#34c759",
+  ACTIVE_CREATOR: "#ff9500",
+  KOL: "#007aff",
 };
 
 export function creatorStageColor(stage: CreatorStageKey): string {
@@ -113,13 +113,13 @@ export interface MatrixCell {
 /** 流转矩阵格：人数加占该行的比例；0 显示"·"；占比越高蓝色越深，超过 60% 用白字。 */
 export function matrixCell(count: number, rowTotal: number): MatrixCell {
   if (count === 0 || rowTotal === 0) {
-    return { text: "·", background: "#f5f7fa", color: "#c0c6d0" };
+    return { text: "·", background: "#f5f5f7", color: "#aeaeb2" };
   }
   const share = Math.min(1, count / rowTotal);
   const alpha = 0.08 + 0.82 * share;
   return {
     text: `${count}（${(share * 100).toFixed(0)}%）`,
-    background: `rgba(47, 111, 237, ${alpha.toFixed(2)})`,
+    background: `rgba(0, 122, 255, ${alpha.toFixed(2)})`,
     color: share > 0.6 ? "#fff" : "#1f2937",
   };
 }

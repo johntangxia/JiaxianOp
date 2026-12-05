@@ -11,7 +11,7 @@ import {
   SOURCE_SHARE,
 } from "./colors";
 
-const LINE_COLORS = [PRIMARY, "#f08c2c", "#14a38b", "#8b5cf6", "#d9363e"];
+const LINE_COLORS = [PRIMARY, "#ff9500", "#30b0c7", "#34c759", "#ff3b30"];
 
 function totalPv(point: CompareSubject["trend"][number]): number {
   return point.ownEntry + point.compositeEntry + point.search + point.share + point.other;

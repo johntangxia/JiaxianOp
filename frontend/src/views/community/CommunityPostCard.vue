@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { ChatDotRound, VideoPlay } from '@element-plus/icons-vue';
+import { VideoPlay } from '@element-plus/icons-vue';
 import type { CommunityPost } from '../../api/community';
 import { formatCommunityDate, formatDuration } from '../../community/format';
-
+import { postImages, postLayout, postSummary } from '../../community/feedPresentation';
 import { track } from '../../community/telemetry';
 
-const props = defineProps<{ post: CommunityPost; variant?: 'feature' | 'video'; to?: string; entryChannel?: string; searchId?: string }>();
+const props = defineProps<{ post: CommunityPost; entryChannel?: string; searchId?: string }>();
 const element = ref<HTMLElement>();
+const failed = ref<string[]>([]);
+const layout = computed(() => postLayout(props.post, failed.value));
+const images = computed(() => postImages(props.post, failed.value).slice(0, layout.value === 'gallery' ? 3 : 1));
+const summary = computed(() => postSummary(props.post.body));
 const exposure = crypto.randomUUID();
-const destination = computed(() => props.to ?? {
+const destination = computed(() => ({
   name: 'community-content',
   params: { id: props.post.id },
   query: {
@@ -17,7 +21,7 @@ const destination = computed(() => props.to ?? {
     exposure: props.entryChannel ? exposure : undefined,
     search: props.searchId,
   },
-});
+}));
 let observer: IntersectionObserver | undefined;
 onMounted(() => {
   if (!element.value || !props.entryChannel) return;
@@ -32,25 +36,27 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <article ref="element" v-if="variant === 'feature'" class="community-feature">
-    <img v-if="post.coverUrl" :src="post.coverUrl" :alt="post.channelLabel + '内容配图'" />
-    <RouterLink :to="destination">
-      <span class="community-kicker">{{ post.channelLabel }} · 技术复盘</span>
-      <strong>{{ post.title }}</strong>
-      <small>{{ post.author }} · {{ post.replies }} 条讨论</small>
-    </RouterLink>
-  </article>
-  <article ref="element" v-else class="community-story" :class="{ 'community-video-item': variant === 'video' }">
-    <div>
-      <span class="community-kicker">{{ post.channelLabel }} · {{ post.type === 'VIDEO' ? '视频' : '文章' }}</span>
-      <RouterLink class="community-story-title" :to="destination">{{ post.title }}</RouterLink>
-      <div class="community-story-meta"><span>{{ post.author }}</span><span>{{ formatCommunityDate(post.publishedAt) }}</span><span><ChatDotRound aria-hidden="true" />{{ post.replies }} 评论</span></div>
-    </div>
-    <RouterLink v-if="post.coverUrl || post.type === 'VIDEO'" class="community-thumb"
-      :to="destination" :aria-label="post.title">
-      <img v-if="post.coverUrl" :src="post.coverUrl" alt="" loading="lazy" />
-      <VideoPlay v-if="variant === 'video'" class="community-play" aria-hidden="true" />
-      <span v-if="post.durationSeconds" class="community-duration">{{ formatDuration(post.durationSeconds) }}</span>
+  <article ref="element" class="community-story" :data-layout="layout" :data-content-id="post.id">
+    <RouterLink class="community-story-link" :to="destination">
+      <div class="community-story-body">
+        <h2 class="community-story-title">{{ post.title }}</h2>
+        <div v-if="layout === 'video'" class="community-story-cover">
+          <img v-if="images[0]" :src="images[0]" alt="" loading="lazy" @error="failed.push(images[0])" />
+          <VideoPlay class="community-play" aria-hidden="true" />
+          <span v-if="post.durationSeconds" class="community-duration">{{ formatDuration(post.durationSeconds) }}</span>
+          <span class="community-sr-only">观看视频</span>
+        </div>
+        <div v-else-if="images.length" class="community-story-pictures">
+          <img v-for="image in images" :key="image" :src="image" alt="" loading="lazy" @error="failed.push(image)" />
+        </div>
+        <p v-else-if="summary" class="community-story-summary">{{ summary }}</p>
+      </div>
+      <div class="community-story-meta">
+        <span class="community-avatar" aria-hidden="true">{{ post.author.slice(0, 1) }}</span>
+        <strong>{{ post.author }}</strong>
+        <time :datetime="post.publishedAt">{{ formatCommunityDate(post.publishedAt) }}</time>
+        <span>{{ post.replies }} 评论</span>
+      </div>
     </RouterLink>
   </article>
 </template>

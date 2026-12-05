@@ -75,7 +75,7 @@ function scoreClass(score: number): string {
   <div class="page">
     <AsyncBlock :loading="runs.loading.value" :error="runs.error.value" :empty="false">
       <div class="page">
-        <div class="panel controls">
+        <div class="lg-surface ios-filter-bar controls">
           <GuidanceButton id="metric.kolAlert" label="KOL 流失预警" /><span class="muted">统计日</span>
           <el-select v-model="asOf" style="width: 150px" placeholder="选择统计日" @change="onFilterChange">
             <el-option v-for="date in runs.data.value ?? []" :key="date" :label="date" :value="date" />

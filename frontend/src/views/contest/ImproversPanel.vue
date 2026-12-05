@@ -23,17 +23,38 @@ const emit = defineEmits<{ open: [entry: ContestEntry] }>();
 
 <style scoped>
 .list {
+  list-style: none;
   margin: 0;
-  padding-left: 20px;
-  line-height: 2.2;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
   cursor: pointer;
+  transition: background-color 180ms ease-out, transform 220ms var(--ease-ios-spring);
+}
+@media (hover: hover) {
+  li:hover {
+    background: var(--surface-blue-tint);
+    transform: translateX(2px);
+  }
 }
 .name {
-  font-weight: 600;
+  font-weight: 640;
+  color: var(--ink-primary);
+  font-size: 13.5px;
 }
 .gain {
-  margin: 0 8px;
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -32,14 +32,90 @@ const detail = computed(() => controller.state.id ? getGuidanceDetail(controller
   </el-drawer>
 </template>
 <style scoped>
-.guidance-footnote { color: #718096 !important; font-size: 12px; border-top: 1px solid #e5eaf2; padding-top: 16px; }
-.guidance-content section { margin: 0 0 24px; }
-.guidance-content h3 { color: #1d2c49; font-size: 15px; margin: 0 0 8px; }
-.guidance-content p { color: #46546a; line-height: 1.75; white-space: pre-line; margin: 0; }
-.guidance-content ul, .guidance-content ol { color: #46546a; line-height: 1.75; margin: 0; padding-left: 1.4em; }
-.guidance-content li + li { margin-top: 8px; }
-.related { display: flex; flex-wrap: wrap; gap: 8px; }
-.related button { color: #2467cf; background: #f1f6ff; border: 1px solid #d6e5ff; border-radius: 4px; padding: 5px 9px; cursor: pointer; font: inherit; }
-.related button:hover { background: #e5efff; }
-.related button:focus-visible { outline: 2px solid #2467cf; outline-offset: 2px; }
+.guidance-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guidance-content section {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.guidance-content h3 {
+  color: var(--ink-primary);
+  font-size: 14px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+
+.guidance-content p {
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.72;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.guidance-content ul,
+.guidance-content ol {
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.72;
+  margin: 0;
+  padding-left: 1.35em;
+}
+
+.guidance-content li + li {
+  margin-top: 6px;
+}
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.related button {
+  color: var(--apple-blue);
+  background: var(--surface-blue-tint);
+  border: 1px solid rgba(0, 122, 255, 0.16);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color 180ms ease-out,
+    transform 220ms var(--ease-ios-spring),
+    box-shadow 180ms ease-out;
+}
+
+.related button:hover {
+  background: var(--surface-blue-tint-strong);
+  box-shadow: 0 4px 12px -4px rgba(0, 122, 255, 0.25);
+}
+
+.related button:active {
+  transform: scale(0.95);
+}
+
+.related button:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+.guidance-footnote {
+  color: var(--ink-muted) !important;
+  font-size: 12px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 14px;
+  margin-top: 4px !important;
+}
 </style>

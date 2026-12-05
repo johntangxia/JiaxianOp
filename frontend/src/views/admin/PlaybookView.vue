@@ -83,7 +83,7 @@ async function remove(entry: PlaybookEntry): Promise<void> {
 
 <template>
   <div class="page">
-    <div class="panel head">
+    <div class="lg-surface ios-filter-bar head">
       <span class="muted">KOL 名单会按"分层 + 是否预警"匹配这里的文案；没有精确匹配时回退到该分层的"无预警"文案。</span>
       <el-button type="primary" @click="openCreate">新增文案</el-button>
     </div>

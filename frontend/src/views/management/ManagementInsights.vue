@@ -19,4 +19,42 @@ function next(code:string) {
     <p class="muted">原因线索需结合运营记录确认；样本不足时不作判断。</p>
   </section>
 </template>
-<style scoped>.insight{background:#fff8ed;border:1px solid #f6e9d6;border-radius:8px;padding:16px;margin:12px 0}.insight strong{font-size:14px}.insight p{font-size:13px;line-height:1.8;margin:8px 0}.insight i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ed9b38;margin-right:8px}</style>
+<style scoped>
+.insight {
+  background: var(--surface-subtle);
+  border: 1px solid rgba(255, 149, 0, 0.22);
+  border-left: 3px solid var(--apple-orange);
+  border-radius: var(--radius-card);
+  padding: 15px 17px;
+  margin: 12px 0;
+  transition: transform 260ms var(--ease-ios-spring), box-shadow 220ms var(--ease-ios-out);
+}
+@media (hover: hover) {
+  .insight:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+}
+.insight strong {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 660;
+  color: var(--ink-primary);
+}
+.insight p {
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  margin: 8px 0;
+}
+.insight i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--apple-orange);
+  box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.16);
+  margin-right: 9px;
+}
+</style>

@@ -113,7 +113,7 @@ function back(): void {
   <div class="page">
     <el-alert v-if="!valid" title="链接缺少频道或日期范围，请从频道驾驶舱进入" type="warning" show-icon :closable="false" />
     <template v-else>
-      <div class="panel head">
+      <div class="lg-surface ios-filter-bar head">
         <el-button size="small" @click="back">← 返回驾驶舱</el-button>
         <h2 v-if="row" class="name">{{ row.name }}</h2><GuidanceButton v-if="row && composite" id="page.channel-composite" label="综合频道详情" page />
         <el-tag v-if="row" :type="composite ? 'warning' : 'primary'" effect="plain">{{ row.category }}</el-tag>
@@ -196,11 +196,15 @@ function back(): void {
 .head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
 }
 .name {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .gran {
   margin-left: auto;
@@ -208,19 +212,34 @@ function back(): void {
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  gap: 14px;
+}
+.kpi {
+  position: relative;
+  transition: transform 280ms var(--ease-ios-spring), box-shadow 240ms var(--ease-ios-out);
+}
+@media (hover: hover) {
+  .kpi:hover {
+    transform: translateY(-2px);
+  }
 }
 .kpi.own {
-  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 122, 255, 0.28),
+    0 10px 26px -14px rgba(0, 122, 255, 0.22);
 }
 .label {
-  color: var(--color-text-muted);
-  font-size: 13px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 580;
 }
 .value {
   margin-top: 8px;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 .value.small {
   font-size: 18px;
@@ -228,12 +247,26 @@ function back(): void {
 .sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--color-text-muted);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 .diagnoses {
+  list-style: none;
   margin: 0;
-  padding-left: 18px;
-  line-height: 2;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diagnoses li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  font-size: 13.5px;
+  color: var(--ink-primary);
 }
 .grid {
   display: grid;

@@ -61,7 +61,7 @@ function formatTime(time: string): string {
 
 <template>
   <div class="page">
-    <router-link to="/kol" class="back">← 返回 KOL 名单</router-link>
+    <router-link to="/kol" class="back lg-capsule ios-pressable">← 返回 KOL 名单</router-link>
 
     <el-alert v-if="!validId" type="error" title="无效的博主 id" :closable="false" show-icon />
 
@@ -92,7 +92,7 @@ function formatTime(time: string): string {
           </div>
         </div>
 
-        <div class="panel granularity">
+        <div class="lg-surface ios-filter-bar granularity">
           <span class="muted">时间粒度</span>
           <el-radio-group v-model="granularity" size="small">
             <el-radio-button v-for="g in granularities" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
@@ -134,23 +134,36 @@ function formatTime(time: string): string {
 
 <style scoped>
 .back {
-  color: var(--color-primary);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  color: var(--apple-blue);
   text-decoration: none;
   font-size: 13px;
+  font-weight: 600;
 }
 .header {
   display: flex;
   align-items: baseline;
   gap: 16px;
+  flex-wrap: wrap;
 }
 .name {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .history {
   display: grid;
-  grid-template-columns: 1fr 240px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 16px;
+}
+@media (max-width: 900px) {
+  .history {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .timeline h4 {
   margin: 0 0 8px;

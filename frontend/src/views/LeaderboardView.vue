@@ -52,7 +52,7 @@ function share(part: number, total: number): string {
 
 <template>
   <div class="page">
-    <div class="panel controls">
+    <div class="lg-surface ios-filter-bar controls">
       <el-radio-group v-model="type">
         <el-radio-button value="month">月榜</el-radio-button>
         <el-radio-button value="year">年榜</el-radio-button>
@@ -136,37 +136,42 @@ function share(part: number, total: number): string {
   gap: 12px;
 }
 .rank-badge {
-  display: inline-block;
-  min-width: 24px;
-  padding: 2px 6px;
-  border-radius: 12px;
-  background: #eef1f6;
-  font-weight: 600;
-  line-height: 1.4;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
 }
 .rank-badge.gold {
-  background: #f6c344;
-  color: #5a3d00;
+  background: var(--apple-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -4px rgba(0, 122, 255, 0.55);
 }
 .rank-badge.silver {
-  background: #c7cdd6;
-  color: #3b4350;
+  background: var(--surface-blue-tint-strong);
+  color: var(--apple-blue-deep);
 }
 .rank-badge.bronze {
-  background: #d9a066;
-  color: #4a2c0a;
+  background: var(--surface-orange-tint);
+  color: #b45309;
 }
 .split-bar {
   display: flex;
-  height: 10px;
+  height: 9px;
   overflow: hidden;
-  border-radius: 5px;
-  background: #eef1f6;
+  border-radius: var(--radius-pill);
+  background: rgba(118, 118, 128, 0.14);
 }
 .split-bar .active {
-  background: var(--color-primary);
+  background: var(--apple-blue);
 }
 .split-bar .passive {
-  background: var(--color-passive);
+  background: var(--apple-teal);
 }
 </style>

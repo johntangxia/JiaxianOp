@@ -55,7 +55,7 @@ function onForecast(value: number | undefined): void {
 </script>
 
 <template>
-  <div class="panel filter-bar">
+  <div class="lg-surface ios-filter-bar filter-bar">
     <el-radio-group :model-value="modelValue.granularity" @update:model-value="onGranularity">
       <el-radio-button v-for="g in granularities" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
     </el-radio-group>

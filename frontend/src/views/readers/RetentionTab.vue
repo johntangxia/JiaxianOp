@@ -66,26 +66,31 @@ const headers = computed(() => Array.from({ length: data.value?.periods ?? 0 }, 
 }
 .heat {
   border-collapse: separate;
-  border-spacing: 3px;
+  border-spacing: 4px;
   width: 100%;
+  font-variant-numeric: tabular-nums;
 }
 .heat th {
   padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
   text-align: center;
   white-space: nowrap;
 }
 .heat td {
   padding: 8px 10px;
   text-align: center;
-  border-radius: 4px;
+  border-radius: 9px;
   min-width: 64px;
+  font-size: 13px;
+  font-weight: 560;
 }
 .heat td.label {
   text-align: left;
   white-space: nowrap;
+  color: var(--ink-primary);
+  font-weight: 600;
 }
 .heat tr.small {
   opacity: 0.45;

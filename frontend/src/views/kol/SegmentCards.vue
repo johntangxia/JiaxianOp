@@ -9,11 +9,12 @@ const emit = defineEmits<{ select: [segment: Segment | undefined] }>();
 <template>
   <div class="segment-cards">
     <button
-      v-for="s in SEGMENTS"
+      v-for="(s, idx) in SEGMENTS"
       :key="s.value"
       type="button"
-      class="segment-card"
+      class="segment-card ios-specular-card ios-stagger-in ios-pressable"
       :class="{ active: selected === s.value }"
+      :style="{ '--stagger': idx }"
       @click="emit('select', selected === s.value ? undefined : s.value)"
     >
       <el-tag :type="s.tagType" size="small" effect="plain">{{ s.name }}</el-tag>
@@ -25,30 +26,44 @@ const emit = defineEmits<{ select: [segment: Segment | undefined] }>();
 <style scoped>
 .segment-cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 .segment-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: #fff;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   text-align: left;
+  font-family: inherit;
+  transition:
+    transform 260ms var(--ease-ios-spring),
+    box-shadow 220ms var(--ease-ios-out),
+    background-color 180ms ease-out;
 }
-.segment-card:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) {
+  .segment-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 .segment-card.active {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(47, 111, 237, 0.18);
+  background: rgba(0, 122, 255, 0.05);
+  box-shadow:
+    0 0 0 2px var(--apple-blue),
+    0 12px 28px -12px rgba(0, 122, 255, 0.28);
 }
 .count {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 </style>

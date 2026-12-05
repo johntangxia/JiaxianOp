@@ -111,8 +111,8 @@ defineExpose({ reload: load });
   text-align: right;
 }
 .overdue {
-  color: #d9363e;
-  font-weight: 600;
+  color: var(--apple-red);
+  font-weight: 640;
 }
 .pager {
   margin-top: 12px;

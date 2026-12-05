@@ -44,4 +44,16 @@ async function target() {
     </el-tab-pane></el-tabs>
   </el-drawer>
 </template>
-<style scoped>.owner-row{display:grid;grid-template-columns:100px 1fr 65px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f6}</style>
+<style scoped>
+.owner-row {
+  display: grid;
+  grid-template-columns: 108px 1fr 72px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  font-weight: 560;
+}
+</style>

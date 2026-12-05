@@ -56,8 +56,8 @@ function openList(next: { stage?: string; value?: string }): void {
   <div class="page">
     <AsyncBlock :loading="initializing" :error="initError" :empty="noData" empty-text="暂无数据，请先在后台回填并重算汇总">
       <div v-if="asOf" class="page">
-        <div class="panel bar">
-          <span>统计日</span>
+        <div class="lg-surface ios-filter-bar bar">
+          <span class="scope-label">统计日</span>
           <el-date-picker :model-value="picker" type="date" :clearable="false" :disabled-date="disabledDate" @update:model-value="onPicker" />
           <span class="muted">"活跃"指当天有任何行为；生命周期以统计日前 30 天为窗口，价值分层和阅读偏好看近 90 天</span>
         </div>

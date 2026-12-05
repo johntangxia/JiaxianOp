@@ -30,11 +30,11 @@ const option = computed(() => (data.value ? buildReaderActivityOption(data.value
   <AsyncBlock :loading="report.loading.value" :error="report.error.value" :empty="false">
     <div v-if="data" class="page">
       <div class="kpis">
-        <div class="panel kpi"><div class="label">DAU（{{ range.to }}）</div><div class="value">{{ formatNumber(data.summary.dau) }}</div></div>
-        <div class="panel kpi"><div class="label">WAU（近 7 天）</div><div class="value">{{ formatNumber(data.summary.wau) }}</div></div>
-        <div class="panel kpi"><div class="label">MAU（近 30 天）</div><div class="value">{{ formatNumber(data.summary.mau) }}</div></div>
-        <div class="panel kpi"><div class="label">黏性（日均 DAU / MAU）</div><div class="value">{{ formatPercent(data.summary.stickiness) }}</div></div>
-        <div class="panel kpi"><div class="label">成员总数</div><div class="value">{{ formatNumber(data.summary.members) }}</div></div>
+        <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 0"><div class="label">DAU（{{ range.to }}）</div><div class="value">{{ formatNumber(data.summary.dau) }}</div></div>
+        <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 1"><div class="label">WAU（近 7 天）</div><div class="value">{{ formatNumber(data.summary.wau) }}</div></div>
+        <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 2"><div class="label">MAU（近 30 天）</div><div class="value">{{ formatNumber(data.summary.mau) }}</div></div>
+        <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 3"><div class="label">黏性（日均 DAU / MAU）</div><div class="value">{{ formatPercent(data.summary.stickiness) }}</div></div>
+        <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 4"><div class="label">成员总数</div><div class="value">{{ formatNumber(data.summary.members) }}</div></div>
       </div>
       <div class="panel">
         <div class="head">
@@ -53,16 +53,20 @@ const option = computed(() => (data.value ? buildReaderActivityOption(data.value
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 .label {
-  color: var(--color-text-muted);
-  font-size: 13px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 560;
 }
 .value {
   margin-top: 8px;
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 .head {
   display: flex;

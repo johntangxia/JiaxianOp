@@ -44,7 +44,7 @@ function openChannel(row: BreakdownRow): void {
     <el-alert v-if="!valid" title="链接缺少账号或日期范围，请从频道详情进入" type="warning" show-icon :closable="false" />
     <template v-else-if="range">
       <DrillBreadcrumb :items="crumbs" />
-      <div class="panel head">
+      <div class="lg-surface ios-filter-bar head">
         <h2 v-if="data" class="name">{{ data.account.name }}</h2>
         <el-tag v-if="data" effect="plain">{{ data.account.type === "TEAM" ? "团队账号" : "个人账号" }}</el-tag>
         <span class="muted">{{ range.from }} ~ {{ range.to }}</span>
@@ -84,6 +84,9 @@ function openChannel(row: BreakdownRow): void {
 .name {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .gran {
   margin-left: auto;

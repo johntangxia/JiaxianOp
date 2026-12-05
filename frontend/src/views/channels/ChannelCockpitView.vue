@@ -74,7 +74,7 @@ const data = computed(() => cockpit.data.value);
   <div class="page">
     <AsyncBlock :loading="initializing" :error="initError" :empty="noData" empty-text="暂无 PV 数据，请先在后台回填并重算汇总">
       <div v-if="range" class="page">
-        <div class="panel bar">
+        <div class="lg-surface ios-filter-bar bar">
           <el-date-picker
             :model-value="picker"
             type="daterange"
@@ -92,12 +92,12 @@ const data = computed(() => cockpit.data.value);
           <div v-if="data" class="page">
             <DistributionCompare :composite="data.composite" :domain="data.domain" />
 
-            <div class="panel">
+            <div class="panel ios-stagger-in" style="--stagger: 2">
               <h3 class="panel-title">综合频道 · 分发</h3>
               <CompositeTable :rows="data.composite" @open="open" />
             </div>
 
-            <div class="panel">
+            <div class="panel ios-stagger-in" style="--stagger: 3">
               <h3 class="panel-title">领域频道 · 自主分发与内容表现 <span class="muted">（蓝底列是领域频道自己入口的分发；点击一行看详情）</span></h3>
               <DomainTable :rows="data.domain" @open="open" />
             </div>

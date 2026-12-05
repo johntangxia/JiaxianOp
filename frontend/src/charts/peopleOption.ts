@@ -12,7 +12,18 @@ import type {
 import { formatPercent } from "../utils/channelMetrics";
 import { formatNumber, formatPeriod } from "../utils/format";
 import { creatorStageColor, lifecycleColor, sourceLabel, valueColor, weekLabel } from "../utils/people";
-import { COMMENTS, CTR_LINE, LOGINS, PASSIVE, POSTS, PRIMARY } from "./colors";
+import {
+  COMMENTS,
+  CTR_LINE,
+  LOGINS,
+  PASSIVE,
+  POSTS,
+  PRIMARY,
+  SOURCE_OTHER,
+  SOURCE_OWN_ENTRY,
+  SOURCE_SEARCH,
+  SOURCE_SHARE,
+} from "./colors";
 
 /** 创作者趋势：活跃创作者和新增创作者的柱，人均发帖折线（右轴，没有创作者的周期断开）。 */
 export function buildCreatorTrendOption(points: CreatorPoint[], granularity: Granularity): EChartsOption {
@@ -169,7 +180,12 @@ export function buildTimelineOption(weeks: UserWeekActivity[]): EChartsOption {
   };
 }
 
-const SOURCE_COLORS: Record<string, string> = { ENTRY: "#2f6fed", SEARCH: "#14a38b", SHARE: "#f08c2c", OTHER: "#9aa3b2" };
+const SOURCE_COLORS: Record<string, string> = {
+  ENTRY: SOURCE_OWN_ENTRY,
+  SEARCH: SOURCE_SEARCH,
+  SHARE: SOURCE_SHARE,
+  OTHER: SOURCE_OTHER,
+};
 
 /** 用户的浏览来源构成；次数为 0 的来源不画。 */
 export function buildSourcePieOption(sources: UserShare[]): EChartsOption {
@@ -189,7 +205,7 @@ export function buildSourcePieOption(sources: UserShare[]): EChartsOption {
         radius: ["45%", "70%"],
         center: ["38%", "50%"],
         label: { show: false },
-        data: visible.map((s) => ({ name: sourceLabel(s.label), value: s.count, itemStyle: { color: SOURCE_COLORS[s.label] ?? "#9aa3b2" } })),
+        data: visible.map((s) => ({ name: sourceLabel(s.label), value: s.count, itemStyle: { color: SOURCE_COLORS[s.label] ?? SOURCE_OTHER } })),
       },
     ],
   };

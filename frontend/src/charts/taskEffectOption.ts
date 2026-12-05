@@ -14,11 +14,11 @@ export function buildTaskEffectOption(detail: GrowthTaskDetail): EChartsOption {
   const startIndex = detail.series.findIndex((p) => p.containsStart);
   const markLines: Array<Record<string, unknown>> = [];
   if (task.baselineValue !== null) {
-    markLines.push({ yAxis: task.baselineValue, name: "基线", lineStyle: { color: "#9aa3b2", type: "dashed" }, label: { formatter: "基线" } });
+    markLines.push({ yAxis: task.baselineValue, name: "基线", lineStyle: { color: "#8e8e93", type: "dashed" }, label: { formatter: "基线" } });
   }
   markLines.push({ yAxis: task.targetValue, name: "目标", lineStyle: { color: FORECAST, type: "dashed" }, label: { formatter: "目标" } });
   if (startIndex >= 0) {
-    markLines.push({ xAxis: startIndex, name: "开始", lineStyle: { color: "#14a38b", type: "solid" }, label: { formatter: "开始" } });
+    markLines.push({ xAxis: startIndex, name: "开始", lineStyle: { color: "#34c759", type: "solid" }, label: { formatter: "开始" } });
   }
   return {
     tooltip: {

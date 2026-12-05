@@ -37,7 +37,7 @@ const chartHeight = computed(() => `${Math.max(entries.value.length, 3) * 34 + 2
 </script>
 
 <template>
-  <div class="panel">
+  <div class="panel ios-stagger-in" style="--stagger: 3">
     <div class="head">
       <h3 class="panel-title">PV Top {{ limit }}</h3>
       <div class="controls">
@@ -54,7 +54,7 @@ const chartHeight = computed(() => `${Math.max(entries.value.length, 3) * 34 + 2
       <BaseChart :option="option" :height="chartHeight" />
     </AsyncBlock>
 
-    <p v-if="dimension === 'EMPLOYEE'" class="muted">
+    <p v-if="dimension === 'EMPLOYEE'" class="muted note">
       合著作品每位作者都记完整 PV，所以各博主的 PV 之和会大于全站总数。
     </p>
   </div>
@@ -65,9 +65,19 @@ const chartHeight = computed(() => `${Math.max(entries.value.length, 3) * 34 + 2
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.head .panel-title {
+  margin: 0;
 }
 .controls {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+.note {
+  margin: 10px 0 0;
 }
 </style>

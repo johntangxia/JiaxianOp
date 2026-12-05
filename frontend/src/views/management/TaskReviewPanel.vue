@@ -30,4 +30,19 @@ async function save(){
     <el-button type="primary" :disabled="status!=='DONE'||!summary.trim()||loading" :loading="saving" @click="save">保存复盘</el-button>
   </section>
 </template>
-<style scoped>.review-box{border-top:1px solid #e8edf4;padding-top:12px}.review-box h4{margin:0 0 10px}.review-box .el-button{margin-top:12px}</style>
+<style scoped>
+.review-box {
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.review-box h4 {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 680;
+  color: var(--ink-primary);
+}
+.review-box .el-button {
+  margin-top: 12px;
+}
+</style>

@@ -48,7 +48,7 @@ function openKol(): void {
     <el-alert v-if="!valid" title="链接缺少博主或日期范围，请从账号详情进入" type="warning" show-icon :closable="false" />
     <template v-else-if="range">
       <DrillBreadcrumb :items="crumbs" />
-      <div class="panel head">
+      <div class="lg-surface ios-filter-bar head">
         <h2 v-if="data" class="name">{{ data.blogger.name }}</h2>
         <el-tag v-if="data?.blogger.dept" effect="plain">{{ data.blogger.dept }}</el-tag>
         <span v-if="data?.blogger.communityJoinDate" class="muted">{{ data.blogger.communityJoinDate.slice(0, 10) }} 加入社区</span>
@@ -91,6 +91,9 @@ function openKol(): void {
 .name {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .gran {
   margin-left: auto;

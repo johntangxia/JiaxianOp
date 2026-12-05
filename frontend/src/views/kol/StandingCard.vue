@@ -70,15 +70,22 @@ function scoreClass(score: number): string {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
   margin-top: 14px;
 }
+.grid > div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
 .advice {
   margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: #f7f9fc;
-  line-height: 1.6;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--surface-blue-tint);
+  color: var(--ink-primary);
+  line-height: 1.65;
+  font-size: 13.5px;
 }
 </style>

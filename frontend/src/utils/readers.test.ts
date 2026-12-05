@@ -17,7 +17,7 @@ describe("cohort labels", () => {
 
 describe("heatCell", () => {
   it("shows a grey dash when the period is not covered by data", () => {
-    expect(heatCell(null)).toEqual({ text: "—", background: "#f5f7fa", color: "#9aa3b2" });
+    expect(heatCell(null)).toEqual({ text: "—", background: "#f5f5f7", color: "#86868b" });
     expect(heatCell(undefined).text).toBe("—");
   });
 
@@ -26,7 +26,7 @@ describe("heatCell", () => {
     const high = heatCell(0.9);
 
     expect(low.text).toBe("10%");
-    expect(low.color).toBe("#1f2937");
+    expect(low.color).toBe("#1d1d1f");
     expect(high.text).toBe("90%");
     expect(high.color).toBe("#fff");
     const alpha = (cell: { background: string }) => Number(cell.background.match(/,\s*([\d.]+)\)$/)![1]);
@@ -35,8 +35,8 @@ describe("heatCell", () => {
 
   it("keeps zero visible and clamps out-of-range values", () => {
     expect(heatCell(0).text).toBe("0%");
-    expect(heatCell(0).background).toBe("rgba(47, 111, 237, 0.08)");
-    expect(heatCell(1.5).background).toBe("rgba(47, 111, 237, 0.90)");
+    expect(heatCell(0).background).toBe("rgba(0, 122, 255, 0.08)");
+    expect(heatCell(1.5).background).toBe("rgba(0, 122, 255, 0.90)");
   });
 });
 

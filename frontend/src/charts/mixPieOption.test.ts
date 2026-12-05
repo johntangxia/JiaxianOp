@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SOURCE_OWN_ENTRY } from "./colors";
 import { buildMixPieOption } from "./mixPieOption";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,7 +21,7 @@ describe("buildMixPieOption", () => {
       { key: "12", label: "半导体", value: 3 },
     ]);
 
-    expect(data(option)[0].itemStyle.color).toBe("#2f6fed");
+    expect(data(option)[0].itemStyle.color).toBe(SOURCE_OWN_ENTRY);
     expect(data(option)[1].itemStyle).toBeUndefined();
   });
 

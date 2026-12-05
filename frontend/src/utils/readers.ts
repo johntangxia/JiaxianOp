@@ -20,18 +20,18 @@ export interface HeatCell {
 /** 留存热力格：没有数据显示"—"和浅灰底；留存越高蓝色越深，超过 60% 用白字。 */
 export function heatCell(value: number | null | undefined): HeatCell {
   if (value === null || value === undefined) {
-    return { text: "—", background: "#f5f7fa", color: "#9aa3b2" };
+    return { text: "—", background: "#f5f5f7", color: "#86868b" };
   }
   const alpha = 0.08 + 0.82 * Math.min(1, Math.max(0, value));
-  return { text: `${(value * 100).toFixed(0)}%`, background: `rgba(47, 111, 237, ${alpha.toFixed(2)})`, color: value > 0.6 ? "#fff" : "#1f2937" };
+  return { text: `${(value * 100).toFixed(0)}%`, background: `rgba(0, 122, 255, ${alpha.toFixed(2)})`, color: value > 0.6 ? "#fff" : "#1d1d1f" };
 }
 
 const ROLE_COLORS: Record<ReaderRoleKey, string> = {
-  CREATOR: "#8b5cf6",
-  INTERACTOR: "#2f6fed",
-  LURKER: "#f08c2c",
-  LOGIN_ONLY: "#9aa3b2",
-  INACTIVE: "#d5d9e0",
+  CREATOR: "#007aff",
+  INTERACTOR: "#30b0c7",
+  LURKER: "#ff9500",
+  LOGIN_ONLY: "#8e8e93",
+  INACTIVE: "#d1d1d6",
 };
 
 export function roleColor(role: ReaderRoleKey): string {

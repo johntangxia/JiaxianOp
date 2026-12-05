@@ -61,7 +61,7 @@ function open(entry: ContestEntry): void {
   <div class="page">
     <AsyncBlock :loading="initializing" :error="initError" :empty="!initializing && periods.length === 0" empty-text="暂无 PV 数据，请先在后台回填并重算汇总">
       <div class="page">
-        <div class="panel bar">
+        <div class="lg-surface ios-filter-bar bar">
           <el-radio-group v-model="type">
             <el-radio-button value="WEEK">周榜</el-radio-button>
             <el-radio-button value="MONTH">月榜</el-radio-button>

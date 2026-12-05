@@ -11,7 +11,7 @@ function changeDate(value: string | null) {
 }
 </script>
 <template>
-  <div class="manager-filters panel">
+  <div class="manager-filters lg-surface ios-filter-bar">
     <span class="scope-label">经营范围</span>
     <el-select :model-value="query.department || ''" :empty-values="[null, undefined]" aria-label="经营范围" style="width:200px" @update:model-value="value => emit('change', { ...query, department: value || undefined })">
       <el-option label="全站 · 全部负责部门" value="" /><el-option v-for="department in departments" :key="department" :label="department" :value="department" />
@@ -24,5 +24,22 @@ function changeDate(value: string | null) {
   </div>
 </template>
 <style scoped>
-.manager-filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px}.scope-label,.data-date{color:#6b778b;font-size:13px}.data-date{margin-left:auto}
+.manager-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px 14px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+}
+.scope-label {
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 590;
+}
+.data-date {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
 </style>

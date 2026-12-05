@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReaderActivityPoint, ReaderFunnelStep, ReaderSegmentCount } from "../api/types";
+import { roleColor } from "../utils/readers";
 import { buildFunnelOption, buildReaderActivityOption, buildSegmentPieOption } from "./readerOption";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,6 +61,6 @@ describe("buildSegmentPieOption", () => {
     const data = series(buildSegmentPieOption(segments))[0].data;
 
     expect(data.map((d: { name: string }) => d.name)).toEqual(["创作者", "沉默读者"]);
-    expect(data[1].itemStyle.color).toBe("#f08c2c");
+    expect(data[1].itemStyle.color).toBe(roleColor("LURKER"));
   });
 });

@@ -143,27 +143,48 @@ async function remove(): Promise<void> {
 <style scoped>
 .title {
   margin: 0 0 4px;
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .sub {
   margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 660;
+  color: var(--ink-primary);
 }
 .nums {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.nums > div {
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 14px;
+  padding: 12px 13px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.055);
 }
 .label {
-  color: var(--color-text-muted);
+  color: var(--ink-muted);
   font-size: 12px;
+  font-weight: 560;
 }
 .value {
-  margin-top: 4px;
+  margin-top: 5px;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 .unit {
   margin-left: 8px;
-  color: var(--color-text-muted);
+  color: var(--ink-muted);
+}
+@media (max-width: 600px) {
+  .nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

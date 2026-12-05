@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Grid, House, Plus, Search, User, VideoPlay } from '@element-plus/icons-vue';
 import { communityChannels, type CommunityChannel } from '../../api/community';
@@ -7,6 +7,9 @@ import { ApiError } from '../../api/http';
 import { loadCommunityViewer, viewer } from '../../community/state';
 import { communityCatalogKey } from '../../community/viewContext';
 import { track } from '../../community/telemetry';
+import GlassTransparencySlider from '../../components/GlassTransparencySlider.vue';
+import { useFluidDroplet } from '../../composables/useFluidDroplet';
+import { spawnWaterRipple } from '../../composables/useLiquidGlass';
 import './community.css';
 
 const route = useRoute();
@@ -14,10 +17,53 @@ const router = useRouter();
 const catalog = ref<CommunityChannel[]>([]);
 const status = ref<'loading' | 'ready' | 'login' | 'denied' | 'inactive' | 'error'>('loading');
 const query = ref('');
+const searchInput = ref<HTMLInputElement | null>(null);
+const stripRef = ref<HTMLElement | null>(null);
+const { droplet, wake, hoverPill, moveTo, hide, hoverAt, clearHover } = useFluidDroplet();
+
 const channel = computed(() => typeof route.params.key === 'string' ? route.params.key : 'recommended');
 const directoryMode = computed(() => route.name === 'community-directory');
 const showChannels = computed(() => ['community-home', 'community-channel', 'community-search'].includes(String(route.name)));
 provide(communityCatalogKey, catalog);
+
+function updateStripDroplet(animateStretch = true, scrollActive = false) {
+  const strip = stripRef.value;
+  if (!strip) return;
+  const key = route.name !== 'community-search' ? channel.value : null;
+  if (!key) {
+    hide();
+    return;
+  }
+  const el = strip.querySelector<HTMLAnchorElement>(`a[data-channel-key="${key}"]`);
+  if (!el || el.offsetWidth === 0) {
+    hide();
+    return;
+  }
+  if (scrollActive && typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+  moveTo(el.offsetLeft, el.offsetWidth, animateStretch, () => {
+    const rect = el.getBoundingClientRect();
+    spawnWaterRipple(el, rect.left + rect.width / 2, rect.top + rect.height / 2, 'droplet');
+  });
+}
+
+function onChannelHover(key: string) {
+  const strip = stripRef.value;
+  if (!strip) return;
+  const isActive = route.name !== 'community-search' && key === channel.value;
+  if (isActive) {
+    hoverAt(0, 0, true);
+    return;
+  }
+  const el = strip.querySelector<HTMLAnchorElement>(`a[data-channel-key="${key}"]`);
+  if (!el || el.offsetWidth === 0) return;
+  hoverAt(el.offsetLeft, el.offsetWidth, false);
+}
+
+function onStripLeave() {
+  clearHover();
+}
 
 async function start() {
   status.value = 'loading';
@@ -34,13 +80,32 @@ async function start() {
     return;
   }
   status.value = 'ready';
+  void nextTick(() => updateStripDroplet(false, true));
 }
 
 function search() {
   const q = query.value.trim();
   if (q) void router.push({ name: 'community-search', query: { q } });
 }
-watch([() => route.fullPath, status], () => {
+
+function onGlobalShortcut(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchInput.value?.focus();
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onGlobalShortcut));
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalShortcut);
+});
+
+watch([channel, () => route.name, catalog], () => {
+  clearHover();
+  void nextTick(() => updateStripDroplet(true, true));
+});
+
+watch([() => route.name, channel, status], () => {
   if (status.value !== 'ready') return;
   if (route.name === 'community-profile') track({ type: 'NAVIGATION', step: 'personal' });
   if (route.name === 'community-home') track({ type: 'NAVIGATION', step: 'recommended' });
@@ -58,36 +123,131 @@ void start();
   <div class="community-ui">
     <header class="community-mast">
       <div class="community-mast-inner">
-        <RouterLink class="community-wordmark" to="/community"><span aria-hidden="true">稼</span><strong>稼先社区</strong></RouterLink>
-        <form v-if="status === 'ready'" class="community-search" role="search" @submit.prevent="search">
-          <Search aria-hidden="true" /><input v-model="query" type="search" aria-label="搜索内容或频道" placeholder="搜索内容或频道" />
+        <div class="lg-capsule community-brand-capsule">
+          <RouterLink class="community-wordmark" to="/community">
+            <span class="ios-app-icon community-brand-icon" aria-hidden="true">稼</span>
+            <strong>稼先社区</strong>
+          </RouterLink>
+          <span class="community-sub-badge">技术社区</span>
+        </div>
+
+        <form v-if="status === 'ready'" class="lg-capsule community-search" role="search" @submit.prevent="search">
+          <Search aria-hidden="true" />
+          <input
+            ref="searchInput"
+            v-model="query"
+            type="search"
+            aria-label="搜索内容或频道"
+            placeholder="搜索芯片架构、技术讨论、文章和视频"
+          />
+          <kbd class="community-kbd" aria-hidden="true">⌘K</kbd>
         </form>
-        <RouterLink v-if="status === 'ready'" class="community-primary" to="/community/publish"><Plus aria-hidden="true" />发布</RouterLink>
-        <RouterLink v-if="status === 'ready'" class="community-account-link" to="/community/me">
-          <span class="community-avatar" aria-hidden="true">{{ viewer?.displayName.slice(0, 1) }}</span>我的
-        </RouterLink>
+
+        <div v-if="status === 'ready'" class="lg-capsule community-actions-capsule">
+          <GlassTransparencySlider />
+          <RouterLink class="community-primary ios-pressable" to="/community/publish">
+            <Plus aria-hidden="true" />发布
+          </RouterLink>
+          <RouterLink v-if="viewer?.canOpenOperations" class="community-ops-pill ios-pressable" to="/">
+            <span class="ios-pulse-dot" aria-hidden="true"></span>
+            <span>运营分析</span>
+          </RouterLink>
+          <RouterLink class="community-account-link ios-pressable" to="/community/me">
+            <span class="community-avatar" aria-hidden="true">{{ viewer?.displayName.slice(0, 1) }}</span>
+            <span>我的</span>
+          </RouterLink>
+          <span v-if="viewer?.demo" class="community-demo-label">演示</span>
+        </div>
       </div>
     </header>
+
     <nav v-if="status === 'ready' && showChannels" class="community-channelbar" aria-label="社区频道">
-      <div class="community-channelbar-inner">
-        <div class="community-strip">
-          <RouterLink v-for="row in catalog" :key="row.id" :to="'/community/channels/' + row.key"
-            :class="{ selected: route.name !== 'community-search' && row.key === channel }">{{ row.label }}</RouterLink>
+      <div class="community-channelbar-inner lg-capsule">
+        <div
+          ref="stripRef"
+          class="community-strip"
+          @mouseleave="onStripLeave"
+        >
+          <!-- Translucent liquid wake bridge during long channel jumps -->
+          <span
+            v-if="wake.visible"
+            :key="wake.key"
+            class="lg-droplet-wake strip-wake"
+            :style="{
+              left: `${wake.x}px`,
+              width: `${wake.width}px`,
+            }"
+            aria-hidden="true"
+          />
+          <!-- Subtle magnetic hover pillow (never steals active channel anchor) -->
+          <span
+            class="lg-hover-droplet strip-hover-droplet"
+            :style="{
+              width: `${hoverPill.width}px`,
+              opacity: hoverPill.visible ? 1 : 0,
+              transform: `translate3d(${hoverPill.x}px, 0, 0)`,
+            }"
+            aria-hidden="true"
+          />
+          <!-- Tier 3 3D Convex Liquid Crystal Droplet anchored strictly to active channel -->
+          <span
+            v-show="droplet.visible"
+            class="lg-fluid-droplet strip-droplet"
+            :class="{ 'is-gliding': droplet.phase === 'gliding', 'is-settling': droplet.phase === 'settling' }"
+            :style="{
+              width: `${droplet.width}px`,
+              transform: `translate3d(${droplet.x + droplet.pullX}px, 0, 0)`,
+            }"
+            aria-hidden="true"
+          >
+            <span
+              class="lg-droplet-body"
+              :style="droplet.phase === 'gliding' ? { transform: `scale(${droplet.stretchX}, ${droplet.stretchY})` } : undefined"
+            />
+          </span>
+          <RouterLink
+            v-for="row in catalog"
+            :key="row.id"
+            :data-channel-key="row.key"
+            :to="'/community/channels/' + row.key"
+            :class="{ selected: route.name !== 'community-search' && row.key === channel }"
+            @pointerenter="onChannelHover(row.key)"
+          >
+            {{ row.label }}
+          </RouterLink>
         </div>
-        <RouterLink :to="{ name: 'community-directory', query: { channel: channel === 'recommended' ? undefined : channel } }" class="community-directory-link" aria-label="全部频道"><Grid aria-hidden="true" /><span>全部频道</span></RouterLink>
+        <RouterLink
+          :to="{ name: 'community-directory', query: { channel: channel === 'recommended' ? undefined : channel } }"
+          class="community-directory-link ios-pressable"
+          aria-label="全部频道"
+        >
+          <Grid aria-hidden="true" /><span>全部频道</span>
+        </RouterLink>
       </div>
     </nav>
+
     <main class="community-body">
-      <RouterView v-if="status === 'ready'" />
-      <section v-else class="community-panel community-status" aria-live="polite">
+      <RouterView v-if="status === 'ready'" v-slot="{ Component }">
+        <Transition name="ios-page" mode="out-in">
+          <component :is="Component" :key="route.fullPath" />
+        </Transition>
+      </RouterView>
+      <section v-else class="community-panel community-status ios-stagger-in" aria-live="polite">
         <p v-if="status === 'loading'">正在加载社区…</p>
-        <template v-else-if="status === 'login'"><h1>登录稼先社区</h1><a class="community-primary" :href="'/oauth2/authorization/community?returnTo=' + encodeURIComponent(route.fullPath)">使用企业账号登录</a></template>
+        <template v-else-if="status === 'login'">
+          <h1>登录稼先社区</h1>
+          <a class="community-primary ios-pressable" :href="'/oauth2/authorization/community?returnTo=' + encodeURIComponent(route.fullPath)">使用企业账号登录</a>
+        </template>
         <p v-else-if="status === 'denied'">当前账号尚未开通社区，请联系运营人员。</p>
         <p v-else-if="status === 'inactive'">当前实例是运营分析演示，社区服务未启用。</p>
-        <template v-else><p>暂时无法加载社区。</p><button class="community-soft" type="button" @click="start">重试</button></template>
+        <template v-else>
+          <p>暂时无法加载社区。</p>
+          <button class="community-soft ios-pressable" type="button" @click="start">重试</button>
+        </template>
       </section>
     </main>
-    <nav v-if="status === 'ready'" class="community-dock" aria-label="主导航">
+
+    <nav v-if="status === 'ready'" class="community-dock lg-capsule" aria-label="主导航">
       <RouterLink to="/community" :class="{ selected: (showChannels || directoryMode) && channel !== 'video' }"><House aria-hidden="true" />首页</RouterLink>
       <RouterLink to="/community/channels/video" :class="{ selected: showChannels && channel === 'video' }"><VideoPlay aria-hidden="true" />视频</RouterLink>
       <RouterLink to="/community/me"><User aria-hidden="true" />我的</RouterLink>

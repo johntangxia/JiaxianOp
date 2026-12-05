@@ -58,23 +58,29 @@ function moveClass(entry: ContestEntry): string {
 
 <style scoped>
 .rank {
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
   min-width: 26px;
-  line-height: 26px;
-  text-align: center;
-  border-radius: 13px;
-  font-weight: 600;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
 }
 .medal-gold {
-  background: #fff4cc;
-  color: #a67c00;
+  background: var(--apple-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -4px rgba(0, 122, 255, 0.55);
 }
 .medal-silver {
-  background: #eef1f6;
-  color: #5b6573;
+  background: var(--surface-blue-tint-strong);
+  color: var(--apple-blue-deep);
 }
 .medal-bronze {
-  background: #fbe6d4;
-  color: #9a5a22;
+  background: var(--surface-orange-tint);
+  color: #b45309;
 }
 </style>

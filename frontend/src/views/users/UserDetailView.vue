@@ -46,14 +46,15 @@ function openBlogger(): void {
 
 <template>
   <div class="page">
-    <router-link to="/users" class="back">← 返回用户分析</router-link>
+    <router-link to="/users" class="back lg-capsule ios-pressable">← 返回用户分析</router-link>
 
     <el-alert v-if="!validId" type="error" title="无效的用户 id" :closable="false" show-icon />
 
     <AsyncBlock v-else :loading="profile.loading.value" :error="profile.error.value" :empty="false">
       <div v-if="data" class="page">
-        <div class="panel header">
+        <div class="panel header ios-specular-card">
           <div class="who">
+            <span class="profile-avatar">{{ data.basic.name.slice(0, 1) }}</span>
             <span class="name">{{ data.basic.name }}</span>
             <span class="muted">部门：{{ data.basic.dept ?? "—" }}</span>
             <span class="muted">加入社区：{{ dateOnly(data.basic.joinDate) }}<template v-if="data.basic.daysInCommunity !== null">（{{ data.basic.daysInCommunity }} 天）</template></span>
@@ -73,12 +74,12 @@ function openBlogger(): void {
         </div>
 
         <div class="kpis">
-          <div class="panel kpi"><div class="label">近 30 天活跃天数</div><div class="value">{{ data.recent.activeDays }}</div><div class="sub muted">最近活跃 {{ dateOnly(data.recent.lastActive) }}</div></div>
-          <div class="panel kpi"><div class="label">浏览</div><div class="value">{{ formatNumber(data.recent.views) }}</div></div>
-          <div class="panel kpi"><div class="label">互动</div><div class="value">{{ formatNumber(data.recent.interactions) }}</div></div>
-          <div class="panel kpi"><div class="label">发帖</div><div class="value">{{ formatNumber(data.recent.posts) }}</div></div>
-          <div class="panel kpi"><div class="label">近 30 天角色</div><div class="value small">{{ data.recent.roleLabel }}</div></div>
-          <div class="panel kpi"><div class="label">近 12 个月积分</div><div class="value">{{ formatNumber(data.points.total) }}</div><div class="sub muted">主动 {{ formatNumber(data.points.active) }} · 被动 {{ formatNumber(data.points.passive) }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 0"><div class="label">近 30 天活跃天数</div><div class="value">{{ data.recent.activeDays }}</div><div class="sub muted">最近活跃 {{ dateOnly(data.recent.lastActive) }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 1"><div class="label">浏览</div><div class="value">{{ formatNumber(data.recent.views) }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 2"><div class="label">互动</div><div class="value">{{ formatNumber(data.recent.interactions) }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 3"><div class="label">发帖</div><div class="value">{{ formatNumber(data.recent.posts) }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 4"><div class="label">近 30 天角色</div><div class="value small">{{ data.recent.roleLabel }}</div></div>
+          <div class="panel kpi ios-specular-card ios-stagger-in" style="--stagger: 5"><div class="label">近 12 个月积分</div><div class="value">{{ formatNumber(data.points.total) }}</div><div class="sub muted">主动 {{ formatNumber(data.points.active) }} · 被动 {{ formatNumber(data.points.passive) }}</div></div>
         </div>
 
         <div class="panel">
@@ -145,24 +146,43 @@ function openBlogger(): void {
 
 <style scoped>
 .back {
-  color: var(--color-primary);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  color: var(--apple-blue);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .header {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .who {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
+  align-items: center;
+  gap: 12px 16px;
   flex-wrap: wrap;
 }
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(155deg, #0a84ff 0%, #007aff 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px -6px rgba(0, 122, 255, 0.5);
+}
 .name {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 .tags {
   display: flex;
@@ -177,16 +197,20 @@ function openBlogger(): void {
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 .label {
-  color: var(--color-text-muted);
-  font-size: 13px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 560;
 }
 .value {
   margin-top: 8px;
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 .value.small {
   font-size: 20px;

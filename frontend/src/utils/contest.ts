@@ -55,5 +55,5 @@ export function medalClass(rank: number): string {
 
 /** 维度得分条的颜色：≥ 70 绿，≥ 40 蓝，其余灰。 */
 export function scoreColor(score: number): string {
-  return score >= 70 ? "#1a9b56" : score >= 40 ? "#2f6fed" : "#9aa3b2";
+  return score >= 70 ? "#34c759" : score >= 40 ? "#007aff" : "#8e8e93";
 }

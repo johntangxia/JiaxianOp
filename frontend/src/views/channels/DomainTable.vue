@@ -64,8 +64,8 @@ const by = (pick: (row: ChannelRow) => number | null | undefined) => (a: unknown
 </template>
 
 <style>
-/* 自主分发相关的列（自主曝光/点击/点击率/占比）用浅蓝底突出 */
+/* 自主分发相关的列（自主曝光/点击/点击率/占比）用纯净 Apple Blue 极浅雾底突出 */
 .clickable-table .own-col {
-  background: #f3f7ff;
+  background: rgba(0, 122, 255, 0.042);
 }
 </style>

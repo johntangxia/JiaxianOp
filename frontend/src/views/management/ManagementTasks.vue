@@ -23,4 +23,35 @@ const rows=computed(()=>expanded.value?props.data?.tasks:props.data?.tasks.slice
     </template>
   </section>
 </template>
-<style scoped>.task-counters{display:flex;gap:14px;margin-bottom:16px}.task-counters span{padding:13px 22px;background:#edf4ff;border-radius:7px;color:#326ce4}.task-counters span:nth-child(2){background:#fff7e5;color:#aa7717}.task-counters span:nth-child(3){background:#fff0ed;color:#ca5b48}.task-counters b{font-size:23px;margin-left:12px}</style>
+<style scoped>
+.task-counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.task-counters span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 18px;
+  background: var(--surface-blue-tint);
+  border-radius: var(--radius-card);
+  color: var(--apple-blue-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+.task-counters span:nth-child(2) {
+  background: var(--surface-orange-tint);
+  color: #b45309;
+}
+.task-counters span:nth-child(3) {
+  background: var(--surface-red-tint);
+  color: #c42219;
+}
+.task-counters b {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+</style>

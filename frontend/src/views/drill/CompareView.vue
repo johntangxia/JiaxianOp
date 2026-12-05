@@ -131,7 +131,7 @@ function subjectLink(id: number) {
   <div class="page">
     <DrillBreadcrumb :items="[{ label: '频道驾驶舱', to: { name: 'channels' } }, { label: '对比分析' }]" />
 
-    <div class="panel controls">
+    <div class="lg-surface ios-filter-bar controls">
       <el-radio-group v-model="type">
         <el-radio-button v-for="t in types" :key="t.value" :value="t.value">{{ t.label }}</el-radio-button>
       </el-radio-group>
@@ -148,7 +148,7 @@ function subjectLink(id: number) {
       </el-radio-group>
     </div>
 
-    <div class="panel chips">
+    <div class="lg-surface ios-filter-bar chips">
       <span class="muted">已选（2–{{ MAX }} 个同类对象）：</span>
       <el-tag v-for="id in ids" :key="id" closable effect="plain" @close="remove(id)">{{ names.get(id) ?? `#${id}` }}</el-tag>
       <span v-if="ids.length === 0" class="muted">还没有选择对象</span>
@@ -214,31 +214,49 @@ function subjectLink(id: number) {
 .compare {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 .compare th,
 .compare td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   text-align: right;
+  font-size: 13.5px;
+}
+.compare th {
+  color: var(--ink-secondary);
+  font-weight: 640;
+  background: var(--surface-subtle);
+}
+.compare th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.compare th:last-child {
+  border-radius: 0 10px 10px 0;
 }
 .compare th:first-child,
 .compare td.metric {
   text-align: left;
-  color: var(--color-text-muted);
+  color: var(--ink-secondary);
+  font-weight: 560;
 }
 .compare td.best {
-  background: #e6f6ec;
-  color: #1a7f46;
-  font-weight: 600;
+  background: var(--surface-green-tint);
+  color: #167a34;
+  font-weight: 660;
 }
 .delta {
   margin-left: 4px;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
 }
 .link {
-  color: var(--color-primary);
+  color: var(--apple-blue);
   cursor: pointer;
+  font-weight: 640;
+}
+.link:hover {
+  text-decoration: underline;
 }
 .grid {
   display: grid;
