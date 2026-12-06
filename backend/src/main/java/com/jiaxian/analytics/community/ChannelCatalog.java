@@ -19,7 +19,7 @@ public class ChannelCatalog {
 
     static final List<Definition> DEFINITIONS = List.of(
         new Definition("following","关注","关注",false), new Definition("recommended","推荐","推荐",false),
-        new Definition("trending","热版","热点",false), new Definition("live","直播","直播",false),
+        new Definition("trending","热榜","热点",false), new Definition("live","直播","直播",false),
         new Definition("video","视频","视频",false),
         domain("ai-learning","AI学习"), domain("wireless","无线"), domain("compute","计算"),
         domain("devices","终端"), domain("cloud","华为云"), domain("strategy","战略"),

@@ -5,6 +5,7 @@ import { communityGet, communitySend, type CommunityLive, type CommunityPage, ty
 import { communityCatalogKey } from '../../community/viewContext';
 import { formatCommunityDate } from '../../community/format';
 import { interactionVisit, track } from '../../community/telemetry';
+import CommunityAvatar from './CommunityAvatar.vue';
 import CommunityPostCard from './CommunityPostCard.vue';
 import CommunityTrackedLink from './CommunityTrackedLink.vue';
 import CommunityTrendingView from './CommunityTrendingView.vue';
@@ -27,6 +28,11 @@ const busy = ref(false);
 const reservation = ref<number>();
 const searchId = ref<string>();
 let revision = 0;
+
+function liveCoverUrl(row: CommunityLive): string {
+  const slot = ((Math.max(1, row.id) - 1) % 23) + 1;
+  return `/community-media/live/live_${String(slot).padStart(2, '0')}.jpg`;
+}
 
 async function load(append = false) {
   const version = ++revision;
@@ -101,12 +107,27 @@ watch([key, searching, keyword], () => void load(), { immediate: true });
     <template v-if="liveChannel">
       <div v-if="live.length" class="community-live-grid">
         <article v-for="row in live" :key="row.id" class="community-panel community-live-item">
-          <span class="community-live-date">{{ row.state === 'UPCOMING' ? '预告' : row.state === 'REPLAY' ? '回放' : row.state === 'IN_PROGRESS' ? '进行中' : '已结束' }} · {{ formatCommunityDate(row.startsAt) }}</span>
-          <h2>{{ row.title }}</h2><p class="community-muted">{{ row.host }}</p>
-          <button v-if="row.state === 'UPCOMING'" class="community-soft" type="button" :disabled="reservation !== undefined" @click="reserve(row)">
-            {{ row.reserved ? '取消预约' : '预约直播' }}
-          </button>
-          <CommunityTrackedLink v-else-if="row.replayContentId" class="community-soft" :content-id="row.replayContentId" entry-channel="live">观看回放</CommunityTrackedLink>
+          <div class="community-live-cover">
+            <img :src="liveCoverUrl(row)" :alt="row.title" loading="lazy" />
+            <span class="community-live-badge" :class="`is-${row.state.toLowerCase()}`">
+              <span v-if="row.state === 'IN_PROGRESS'" class="community-live-dot" aria-hidden="true" />
+              {{ row.state === 'UPCOMING' ? '预告' : row.state === 'REPLAY' ? '回放' : row.state === 'IN_PROGRESS' ? '直播中' : '已结束' }}
+              · {{ formatCommunityDate(row.startsAt) }}
+            </span>
+          </div>
+          <div class="community-live-body">
+            <h2>{{ row.title }}</h2>
+            <div class="community-live-footer">
+              <div class="community-live-host">
+                <CommunityAvatar :name="row.host" :size="24" />
+                <span>{{ row.host }}</span>
+              </div>
+              <button v-if="row.state === 'UPCOMING'" class="community-soft" type="button" :disabled="reservation !== undefined" @click="reserve(row)">
+                {{ row.reserved ? '已预约' : '预约直播' }}
+              </button>
+              <CommunityTrackedLink v-else-if="row.replayContentId" class="community-soft" :content-id="row.replayContentId" entry-channel="live">观看回放</CommunityTrackedLink>
+            </div>
+          </div>
         </article>
       </div>
       <p v-else-if="!busy && !error" class="community-panel community-muted">暂无直播场次。</p>

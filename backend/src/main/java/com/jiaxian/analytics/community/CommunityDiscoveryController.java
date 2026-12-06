@@ -22,6 +22,10 @@ public class CommunityDiscoveryController {
         viewers.member(request);
         return discovery.trending();
     }
+    @GetMapping("/trending/board")
+    public CommunityDiscoveryService.Board board(HttpServletRequest request, @RequestParam(defaultValue="all") String kind) {
+        return discovery.board(kind, viewers.member(request));
+    }
     @GetMapping("/live")
     public List<CommunityDiscoveryService.Live> live(HttpServletRequest request) {
         return discovery.live(viewers.member(request));

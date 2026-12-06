@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Exercise the isolated community Demo; creates one clearly labeled test article."""
+import argparse
 import http.cookiejar
 import json
 import os
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlencode
 from datetime import datetime
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -51,7 +53,82 @@ def key():
     return str(uuid4())
 
 
+def verify_editorial(reader):
+    order = """关注 推荐 热榜 直播 视频 AI学习 无线 计算 终端 华为云 战略 交付服务 供应链 数通 ADN 服务软件
+        数据存储 半导体 云核 光 能源 智能汽车 AI研发 知识产权 制造 质量 海外研究所 2012""".split()
+    channels = reader.community("/channels")
+    assert [channel["label"] for channel in channels] == order
+    counts, assets = {}, set()
+
+    def check_unique(label, items, seen):
+        ids = {item["id"] for item in items}
+        assert len(ids) == len(items) and seen.isdisjoint(ids), f"{label} 内容重复"
+        seen.update(ids)
+
+    for channel in channels:
+        label, section = channel["label"], channel["key"]
+        if section == "trending":
+            for kind in ("all", "discussion", "video"):
+                board = reader.community("/trending/board?" + urlencode({"kind": kind}))
+                ids = set()
+                check_unique(label, board["items"], ids)
+                assert len(ids) == 20 and board["kind"] == kind
+                assert board["source"] in ("DEMO_SAMPLE", "RECENT")
+                if board["source"] == "DEMO_SAMPLE":
+                    assert board["pinned"]["id"] not in ids and board["from"] < board["asOf"]
+                if kind != "all":
+                    expected = "VIDEO" if kind == "video" else "ARTICLE"
+                    assert all(reader.community(f"/contents/{item['id']}")["type"] == expected for item in board["items"])
+            counts[label] = 20
+            continue
+        if section == "live":
+            rows = reader.community("/live")
+            ids = set()
+            check_unique(label, rows, ids)
+            assert len(ids) >= 20 and any(row["replayContentId"] for row in rows)
+            counts[label] = len(ids)
+            continue
+
+        ids, cursors = set(), set()
+        params = {"channel": section}
+        while True:
+            page = reader.community("/feed?" + urlencode(params))
+            check_unique(label, page["items"], ids)
+            for item in page["items"]:
+                if section == "video":
+                    assert item["type"] == "VIDEO"
+                if item["type"] == "VIDEO":
+                    assert item["mediaUrl"] and item["durationSeconds"]
+                if channel["type"] == "DOMAIN":
+                    assert item["channelKey"] == section
+                assets.update(item.get("imageUrls", []))
+                if item.get("mediaUrl"):
+                    assets.add(item["mediaUrl"])
+            cursor = page["nextCursor"]
+            if not cursor:
+                break
+            assert cursor not in cursors, f"{label} 分页游标重复"
+            cursors.add(cursor)
+            params["cursor"] = cursor
+        assert len(ids) >= 20, f"{label} 只有 {len(ids)} 条内容"
+        counts[label] = len(ids)
+
+    for asset in sorted(assets):
+        if asset.startswith("/community-media/"):
+            request = urllib.request.Request(BASE + asset, method="HEAD")
+            with reader.opener.open(request, timeout=10) as response:
+                assert response.status == 200 and response.headers.get_content_type().startswith(("image/", "video/")), asset
+    print("28 个频道内容验收通过：" + "、".join(f"{label} {count}" for label, count in counts.items()))
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-only", action="store_true", help="检查频道与素材，不发布验收文章")
+    args = parser.parse_args()
+    if args.catalog_only:
+        verify_editorial(Browser())
+        return
+
     author, reader = Browser(), Browser()
     assert author.me["memberId"] != reader.me["memberId"]
     assert len(reader.community("/channels")) == 28

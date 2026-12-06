@@ -54,6 +54,11 @@ declare module 'vue' {
     RemoteSelect: typeof import('./components/RemoteSelect.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    XiaoJiaAvatar: typeof import('./components/assistant/XiaoJiaAvatar.vue')['default']
+    XiaoJiaBrainPanel: typeof import('./components/assistant/XiaoJiaBrainPanel.vue')['default']
+    XiaoJiaDrawer: typeof import('./components/assistant/XiaoJiaDrawer.vue')['default']
+    XiaoJiaHabitatStage: typeof import('./components/assistant/XiaoJiaHabitatStage.vue')['default']
+    XiaoJiaPeekButton: typeof import('./components/assistant/XiaoJiaPeekButton.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']

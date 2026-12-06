@@ -4,7 +4,9 @@ import { useRoute } from 'vue-router';
 import { Collection, Document, Grid, Right, User } from '@element-plus/icons-vue';
 import { communityGet, type CommunityDraft, type CommunityFollowed, type CommunityPage } from '../../api/community';
 import { viewer } from '../../community/state';
+import CommunityAvatar from './CommunityAvatar.vue';
 import CommunityPostCard from './CommunityPostCard.vue';
+import GlassTransparencySlider from '../../components/GlassTransparencySlider.vue';
 
 const route = useRoute();
 const section = computed(() => String(route.query.tab ?? ''));
@@ -50,7 +52,7 @@ watch(section, load, { immediate: true });
 <template>
   <section class="community-panel community-profile">
     <div class="community-profile-intro">
-      <span class="community-avatar" aria-hidden="true">{{ viewer?.displayName.slice(0, 1) }}</span>
+      <CommunityAvatar :name="viewer?.displayName || '林知行'" :size="44" />
       <div><h1>我的</h1><p class="community-muted">{{ viewer?.displayName }}{{ viewer?.demo ? ' · 演示账号' : '' }}</p></div>
     </div>
     <div class="community-profile-rows">
@@ -69,6 +71,13 @@ watch(section, load, { immediate: true });
         :to="{name: 'community-publish', query: {draft: draft.id}}">{{ draft.title || '未命名草稿' }} · 草稿</RouterLink>
       <CommunityPostCard v-for="post in posts.items" :key="post.id" :post="post" />
       <p v-if="!posts.items.length && !drafts.length" class="community-muted">暂无内容</p>
+    </div>
+    <div class="community-profile-appearance">
+      <div>
+        <strong>界面外观 · 液态玻璃通透度</strong>
+        <p class="community-muted">调节全局毛玻璃与折射通透度，设置自动保存并在社区与运营看板同步生效。</p>
+      </div>
+      <GlassTransparencySlider />
     </div>
     <div v-if="viewer?.canOpenOperations" class="community-ops">
       <RouterLink to="/"><Grid aria-hidden="true" /><span>运营分析平台</span><span aria-hidden="true">↗</span></RouterLink>

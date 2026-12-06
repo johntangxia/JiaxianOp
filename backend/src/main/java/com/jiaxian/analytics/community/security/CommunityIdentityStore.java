@@ -1,5 +1,6 @@
 package com.jiaxian.analytics.community.security;
 
+import com.jiaxian.analytics.community.CommunityTime;
 import com.jiaxian.analytics.domain.Account;
 import com.jiaxian.analytics.domain.AccountType;
 import com.jiaxian.analytics.domain.Employee;
@@ -14,6 +15,8 @@ import java.time.ZoneId;
 
 @Service
 public class CommunityIdentityStore {
+    private static final String SAMPLE_AUTHOR = "seed:editorial-v2:ai-learning";
+    private static final String FOLLOW_INITIALIZATION = "demo-follow-initialization";
     private final JdbcTemplate jdbc;
     private final EmployeeRepository employees;
     private final AccountRepository accounts;
@@ -22,6 +25,38 @@ public class CommunityIdentityStore {
         this.jdbc = jdbc;
         this.employees = employees;
         this.accounts = accounts;
+    }
+
+    @Transactional
+    public void createDemo(String subject, String name) {
+        lockDemoFollowInitialization();
+        long member = create(subject, name);
+        initializeDemoFollows(member);
+    }
+
+    @Transactional
+    public void initializeExistingDemoFollows() {
+        lockDemoFollowInitialization();
+        for (long member : jdbc.queryForList("SELECT employee_id FROM community_member WHERE subject LIKE 'demo:%'", Long.class)) {
+            initializeDemoFollows(member);
+        }
+    }
+
+    private void lockDemoFollowInitialization() {
+        // Serialize cold-start backfill with the creation of demo sessions.
+        jdbc.update("""
+            INSERT INTO community_seed(seed_key,complete) VALUES (?,TRUE) ON DUPLICATE KEY UPDATE complete=complete
+            """, FOLLOW_INITIALIZATION);
+        jdbc.queryForObject("SELECT complete FROM community_seed WHERE seed_key=? FOR UPDATE", Boolean.class, FOLLOW_INITIALIZATION);
+    }
+
+    private void initializeDemoFollows(long member) {
+        jdbc.queryForObject("SELECT employee_id FROM community_member WHERE employee_id=? FOR UPDATE", Long.class, member);
+        jdbc.update("""
+            INSERT INTO follow_relation(follower_employee_id,account_id,follow_time)
+            SELECT ?, account_id, ? FROM community_member WHERE subject=?
+              AND NOT EXISTS (SELECT 1 FROM follow_relation WHERE follower_employee_id=?)
+            """, member, CommunityTime.now(), SAMPLE_AUTHOR, member);
     }
 
     @Transactional

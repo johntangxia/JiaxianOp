@@ -6,8 +6,11 @@ import DashboardNavigation from "./navigation/DashboardNavigation.vue";
 import HealthBadge from "./components/HealthBadge.vue";
 import GuidanceButton from "./components/GuidanceButton.vue";
 import GuidanceDrawer from "./components/GuidanceDrawer.vue";
-import GlassTransparencySlider from "./components/GlassTransparencySlider.vue";
 import LiquidGlassOptics from "./components/LiquidGlassOptics.vue";
+import XiaoJiaAvatar from "./components/assistant/XiaoJiaAvatar.vue";
+import XiaoJiaPeekButton from "./components/assistant/XiaoJiaPeekButton.vue";
+import XiaoJiaDrawer from "./components/assistant/XiaoJiaDrawer.vue";
+import { useXiaoJia } from "./assistant/useXiaoJia";
 import { createGuidanceController, guidanceKey } from "./guidance/context";
 import { loadCommunityViewer, viewer } from "./community/state";
 import { ApiError } from "./api/http";
@@ -23,6 +26,7 @@ const simulationReady = computed(() => !requestedSimulation.value || activeSimul
 const managementReturn = computed(() => typeof route.query.returnTo === "string" && /^\/management(?:\?|$)/.test(route.query.returnTo) ? route.query.returnTo : null);
 const guidance = createGuidanceController();
 provide(guidanceKey, guidance);
+const xiaoJia = useXiaoJia();
 watch(() => route.path, () => guidance.routeChanged(), { flush: "sync" });
 const pageGuidance = computed(() => getPageGuidance(String(route.name ?? ""), guidance.state.tabRoute === route.name ? guidance.state.tab ?? undefined : undefined));
 
@@ -69,11 +73,20 @@ watch(() => route.meta.community, community => {
         <!-- Capsule 2: Center Floating Liquid Glass Navigation -->
         <DashboardNavigation class="center-nav" />
 
-        <!-- Capsule 3: Transparency Slider + Live Health + Actions -->
+        <!-- Capsule 3: Live Health + Actions -->
         <div class="lg-capsule actions-capsule">
-          <GlassTransparencySlider />
           <HealthBadge />
           <GuidanceButton v-if="pageGuidance" :id="pageGuidance" :label="String(route.meta.title ?? '看板')" page />
+          <button
+            type="button"
+            class="xiaojia-header-pill ios-pressable"
+            data-testid="ops-open-xiaojia"
+            title="打开个人助理小稼（快捷键 ⌘J）"
+            @click="xiaoJia.openWorkbench({ tab: 'feed' })"
+          >
+            <XiaoJiaAvatar :size="26" show-dot />
+            <span>小稼</span>
+          </button>
           <RouterLink v-if="viewer?.available" to="/community" class="community-cta ios-pressable">
             <span>返回社区</span>
             <span aria-hidden="true">↗</span>
@@ -111,6 +124,8 @@ watch(() => route.meta.community, community => {
       </section>
     </main>
     <GuidanceDrawer />
+    <XiaoJiaPeekButton />
+    <XiaoJiaDrawer />
   </el-config-provider>
 </template>
 
@@ -189,6 +204,28 @@ watch(() => route.meta.community, community => {
 
 .center-nav {
   flex: 0 1 auto;
+}
+
+.xiaojia-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.xiaojia-header-pill:hover {
+  background: #ffffff;
+  border-color: rgba(0, 122, 255, 0.32);
+  color: var(--apple-blue);
 }
 
 .community-cta {

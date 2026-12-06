@@ -1,6 +1,8 @@
 package com.jiaxian.analytics.community.security;
 
 import com.jiaxian.analytics.community.CommunityViewerController;
+import com.jiaxian.analytics.community.CommunityDiscoveryController;
+import com.jiaxian.analytics.community.CommunityDiscoveryService;
 import com.jiaxian.analytics.community.events.CommunityEventController;
 import com.jiaxian.analytics.community.events.CommunityTelemetry;
 import com.jiaxian.analytics.community.events.CommunityVisitFlow;
@@ -35,7 +37,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@WebMvcTest({CommunityViewerController.class, CommunityEventController.class})
+@WebMvcTest({CommunityViewerController.class, CommunityEventController.class, CommunityDiscoveryController.class})
 @Import({CommunitySecurityConfig.class, CommunityAccessIT.LiveConfig.class})
 class CommunityAccessIT {
     private static final String ISSUER = "https://identity.example.test";
@@ -45,6 +47,7 @@ class CommunityAccessIT {
     @MockBean CommunityIdentityStore identities;
     @MockBean CommunityTelemetry events;
     @MockBean CommunityVisitFlow flow;
+    @MockBean CommunityDiscoveryService discovery;
 
     @Test void checksLiveMembershipAtTheHttpBoundary() throws Exception {
         member("reader", "MEMBER");
@@ -52,6 +55,13 @@ class CommunityAccessIT {
         var day = LocalDate.of(2026, 12, 3);
         when(flow.read(day, day, null)).thenReturn(new CommunityVisitFlow.Result(0,List.of()));
         mvc.perform(get(FLOW)).andExpect(status().isUnauthorized());
+        when(discovery.board(eq("video"), any(CommunityViewer.Member.class))).thenReturn(
+            new CommunityDiscoveryService.Board("video", "RECENT", day.minusDays(1).atStartOfDay(),
+                day.atStartOfDay(), null, List.of()));
+        mvc.perform(get("/api/community/trending/board").param("kind", "video"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/community/trending/board").param("kind", "video").session(session("reader")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.source").value("RECENT"));
         mvc.perform(get("/api/community/me").session(session("reader"))).andExpect(status().isOk())
             .andExpect(jsonPath("$.canOpenOperations").value(false));
         mvc.perform(get(FLOW).session(session("reader"))).andExpect(status().isForbidden());

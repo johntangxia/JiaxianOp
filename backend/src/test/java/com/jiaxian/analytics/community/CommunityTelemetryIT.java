@@ -67,8 +67,9 @@ class CommunityTelemetryIT {
         String visit = telemetry.open(reader, null, key(), "direct");
         for (boolean clickFirst : List.of(false, true)) {
             String exposure = key();
-            var impression = event(visit, "EXPOSURE", id, "recommended", exposure, null);
-            var view = event(visit, "VIEW", id, "recommended", exposure, null);
+            String entry = clickFirst ? "trending" : "recommended";
+            var impression = event(visit, "EXPOSURE", id, entry, exposure, null);
+            var view = event(visit, "VIEW", id, entry, exposure, null);
             for (var operation : clickFirst ? List.of(view, impression) : List.of(impression, view)) {
                 telemetry.record(reader, operation);
                 telemetry.record(reader, operation);
@@ -80,6 +81,9 @@ class CommunityTelemetryIT {
         projectPending(reader);
         assertCount("SELECT COUNT(*) FROM impression WHERE content_id=? AND clicked=TRUE", id, 2);
         assertCount("SELECT COUNT(*) FROM impression WHERE content_id=?", id, 2);
+        assertThat(jdbc.queryForList("""
+            SELECT ch.name FROM impression i JOIN channel ch ON ch.id=i.entry_channel_id WHERE i.content_id=? AND i.clicked=TRUE
+            """, String.class, id)).containsExactlyInAnyOrder("推荐", "热点");
         assertCount("SELECT COUNT(*) FROM pv_log WHERE content_id=?", id, 2);
         assertCount("SELECT SUM(pv_count) FROM pv_summary_daily WHERE content_id=?", id, 2);
         assertCount("SELECT COUNT(*) FROM engagement_log WHERE content_id=? AND action_type='LIKE'", id, 1);

@@ -50,7 +50,7 @@ public class CommunityViewer {
                 subject = (String) session.getAttribute("communityDemoSubject");
                 if (subject == null) {
                     subject = "demo:" + UUID.randomUUID();
-                    identities.create(subject, "林舟");
+                    identities.createDemo(subject, "林舟");
                     session.setAttribute("communityDemoSubject", subject);
                 }
             }

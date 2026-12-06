@@ -5,6 +5,7 @@ import type { CommunityPost } from '../../api/community';
 import { formatCommunityDate, formatDuration } from '../../community/format';
 import { postImages, postLayout, postSummary } from '../../community/feedPresentation';
 import { track } from '../../community/telemetry';
+import CommunityAvatar from './CommunityAvatar.vue';
 
 const props = defineProps<{ post: CommunityPost; entryChannel?: string; searchId?: string }>();
 const element = ref<HTMLElement>();
@@ -52,7 +53,7 @@ onBeforeUnmount(() => observer?.disconnect());
         <p v-else-if="summary" class="community-story-summary">{{ summary }}</p>
       </div>
       <div class="community-story-meta">
-        <span class="community-avatar" aria-hidden="true">{{ post.author.slice(0, 1) }}</span>
+        <CommunityAvatar :name="post.author" :channel-key="post.channelKey" :size="24" />
         <strong>{{ post.author }}</strong>
         <time :datetime="post.publishedAt">{{ formatCommunityDate(post.publishedAt) }}</time>
         <span>{{ post.replies }} 评论</span>

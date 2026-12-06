@@ -5,15 +5,18 @@ import { Grid, House, Plus, Search, User, VideoPlay } from '@element-plus/icons-
 import { communityChannels, type CommunityChannel } from '../../api/community';
 import { ApiError } from '../../api/http';
 import { loadCommunityViewer, viewer } from '../../community/state';
+import CommunityAvatar from './CommunityAvatar.vue';
 import { communityCatalogKey } from '../../community/viewContext';
 import { track } from '../../community/telemetry';
-import GlassTransparencySlider from '../../components/GlassTransparencySlider.vue';
+import XiaoJiaAvatar from '../../components/assistant/XiaoJiaAvatar.vue';
+import { useXiaoJia } from '../../assistant/useXiaoJia';
 import { useFluidDroplet } from '../../composables/useFluidDroplet';
 import { spawnWaterRipple } from '../../composables/useLiquidGlass';
 import './community.css';
 
 const route = useRoute();
 const router = useRouter();
+const xiaoJia = useXiaoJia();
 const catalog = ref<CommunityChannel[]>([]);
 const status = ref<'loading' | 'ready' | 'login' | 'denied' | 'inactive' | 'error'>('loading');
 const query = ref('');
@@ -144,7 +147,16 @@ void start();
         </form>
 
         <div v-if="status === 'ready'" class="lg-capsule community-actions-capsule">
-          <GlassTransparencySlider />
+          <button
+            type="button"
+            class="community-xiaojia-pill ios-pressable"
+            data-testid="community-open-xiaojia"
+            title="打开个人助理小稼（快捷键 ⌘J）"
+            @click="xiaoJia.openWorkbench({ tab: 'feed' })"
+          >
+            <XiaoJiaAvatar :size="26" show-dot />
+            <span>小稼</span>
+          </button>
           <RouterLink class="community-primary ios-pressable" to="/community/publish">
             <Plus aria-hidden="true" />发布
           </RouterLink>
@@ -153,7 +165,7 @@ void start();
             <span>运营分析</span>
           </RouterLink>
           <RouterLink class="community-account-link ios-pressable" to="/community/me">
-            <span class="community-avatar" aria-hidden="true">{{ viewer?.displayName.slice(0, 1) }}</span>
+            <CommunityAvatar :name="viewer?.displayName || '林知行'" :size="24" />
             <span>我的</span>
           </RouterLink>
           <span v-if="viewer?.demo" class="community-demo-label">演示</span>
@@ -254,3 +266,27 @@ void start();
     </nav>
   </div>
 </template>
+
+<style scoped>
+.community-xiaojia-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px 0 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink-primary, #1d1d1f);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.community-xiaojia-pill:hover {
+  background: #ffffff;
+  border-color: rgba(0, 122, 255, 0.35);
+  color: var(--apple-blue, #007aff);
+}
+</style>

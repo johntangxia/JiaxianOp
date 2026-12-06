@@ -21,7 +21,13 @@ import static org.springframework.http.HttpStatus.*;
 public class CommunityFeedQuery {
     public record Post(long id, long accountId, String author, String channelKey, String channelLabel,
                        String type, String title, String body, String coverUrl, String mediaUrl,
-                       Integer durationSeconds, LocalDateTime publishedAt, int featuredOrder, long replies) {}
+                       Integer durationSeconds, LocalDateTime publishedAt, int featuredOrder, long replies,
+                       List<String> imageUrls) {
+        Post withImages(List<String> images) {
+            return new Post(id, accountId, author, channelKey, channelLabel, type, title, body, coverUrl,
+                mediaUrl, durationSeconds, publishedAt, featuredOrder, replies, List.copyOf(images));
+        }
+    }
     public record Page(List<Post> items, String nextCursor) {}
     record Cursor(int rank, LocalDateTime time, long id) {
         String encode() {
@@ -44,6 +50,7 @@ public class CommunityFeedQuery {
           c.publish_time,s.featured_order,(SELECT COUNT(*) FROM comment cb WHERE cb.content_id=c.id) AS replies
         FROM community_story s JOIN content c ON c.id=s.content_id JOIN account a ON a.id=c.account_id WHERE 1=1
         """;
+    private record StoryImage(long contentId, String url) {}
     private final JdbcTemplate jdbc;
     private final ChannelCatalog catalog;
 
@@ -109,14 +116,24 @@ public class CommunityFeedQuery {
 
     private List<Post> query(String filter, List<Object> args, String order) {
         Map<Long, ChannelCatalog.Item> channels = catalog.list().stream().collect(Collectors.toMap(ChannelCatalog.Item::id, Function.identity()));
-        return jdbc.query(SELECT + filter + order, (rs, n) -> post(rs, channels.get(rs.getLong("channel_id"))), args.toArray());
+        List<Post> posts = jdbc.query(SELECT + filter + order,
+            (rs, n) -> post(rs, channels.get(rs.getLong("channel_id"))), args.toArray());
+        if (posts.isEmpty()) return posts;
+        String placeholders = String.join(",", java.util.Collections.nCopies(posts.size(), "?"));
+        Map<Long, List<String>> images = jdbc.query(
+            "SELECT content_id,image_url FROM community_story_image WHERE content_id IN (" + placeholders + ") ORDER BY position",
+            (rs, n) -> new StoryImage(rs.getLong(1), rs.getString(2)), posts.stream().map(Post::id).toArray())
+            .stream().collect(Collectors.groupingBy(StoryImage::contentId,
+                Collectors.mapping(StoryImage::url, Collectors.toList())));
+        return posts.stream().map(post -> images.containsKey(post.id()) ? post.withImages(images.get(post.id())) : post).toList();
     }
 
     private Post post(ResultSet rs, ChannelCatalog.Item channel) throws SQLException {
+        String cover = rs.getString("cover_url");
         return new Post(rs.getLong("id"), rs.getLong("account_id"), rs.getString("name"),
             channel == null ? "" : channel.key(), channel == null ? "" : channel.label(),
             rs.getString("type"), rs.getString("title"), rs.getString("body"), rs.getString("cover_url"), rs.getString("media_url"),
             rs.getObject("duration_seconds", Integer.class), rs.getTimestamp("publish_time").toLocalDateTime(),
-            rs.getInt("featured_order"), rs.getLong("replies"));
+            rs.getInt("featured_order"), rs.getLong("replies"), cover == null || cover.isBlank() ? List.of() : List.of(cover));
     }
 }

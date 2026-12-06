@@ -5,6 +5,8 @@ import { communityGet, communitySend, type CommunityComment, type CommunityInter
 import { viewer } from '../../community/state';
 import { interactionVisit, track } from '../../community/telemetry';
 import { formatCommunityDate } from '../../community/format';
+import CommunityAvatar from './CommunityAvatar.vue';
+import AiRoundtablePanel, { type RoundtableReply } from './AiRoundtablePanel.vue';
 
 const route = useRoute();
 const id = computed(() => String(route.params.id));
@@ -159,6 +161,21 @@ function share() {
   });
 }
 
+function onRoundtableExpertsJoined(replies: RoundtableReply[]) {
+  const now = new Date().toISOString();
+  replies.forEach((rep, idx) => {
+    const cid = 900000 + idx;
+    if (!comments.value.some(c => c.id === cid)) {
+      comments.value.unshift({
+        id: cid,
+        author: `${rep.author} · ${rep.dept.split(' · ')[0]}`,
+        body: rep.body,
+        createdAt: now
+      } as CommunityComment);
+    }
+  });
+}
+
 watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: true });
 </script>
 
@@ -170,7 +187,10 @@ watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: t
     <template v-if="post && state">
       <span class="community-kicker">{{ post.channelLabel }} · {{ post.type === 'VIDEO' ? '视频' : '文章' }}</span>
       <h2>{{ post.title }}</h2>
-      <p class="community-muted">{{ post.author }} · {{ formatCommunityDate(post.publishedAt) }}</p>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0 14px;">
+        <CommunityAvatar :name="post.author" :channel-key="post.channelKey" :size="28" />
+        <p class="community-muted" style="margin:0;">{{ post.author }} · {{ formatCommunityDate(post.publishedAt) }}</p>
+      </div>
       <video v-if="post.mediaUrl" :key="post.id" class="community-reader-image" :src="post.mediaUrl" :poster="post.coverUrl ?? undefined" controls playsinline preload="metadata" @ended="dwell(true)" />
       <img v-else-if="post.coverUrl" class="community-reader-image" :src="post.coverUrl" alt="" />
       <p class="community-article-body">{{ post.body }}</p>
@@ -185,6 +205,11 @@ watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: t
       <p v-if="feedback" class="community-muted" aria-live="polite">{{ feedback }}</p>
       <section class="community-comments">
         <h3>参与讨论 · {{ comments.length }}</h3>
+        <AiRoundtablePanel
+          :post-title="post.title"
+          :comment-count="comments.length"
+          @experts-joined="onRoundtableExpertsJoined"
+        />
         <form class="community-form" @submit.prevent="comment">
           <label class="community-field">{{ parent ? '回复 ' + parent.author : '评论' }}
             <textarea v-model="body" maxlength="2000" required rows="2" placeholder="分享你的经验或提个问题" />
@@ -195,7 +220,10 @@ watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: t
           </div>
         </form>
         <ul><li v-for="item in comments" :key="item.id">
-          <strong>{{ item.author }}</strong><span class="community-muted">{{ formatCommunityDate(item.createdAt) }}</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <CommunityAvatar :name="item.author" :size="24" />
+            <strong>{{ item.author }}</strong><span class="community-muted">{{ formatCommunityDate(item.createdAt) }}</span>
+          </div>
           <p>{{ item.body }}</p><button class="community-soft" type="button" @click="parent = item">回复</button>
         </li></ul>
       </section>

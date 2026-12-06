@@ -26,3 +26,7 @@ This repository is a simulation and validation reference for an internal communi
 - Admin API endpoints under `/api/admin/**` have no authentication. This reference stack is for an internal network and must not be exposed publicly as is.
 - `.env` and `.demo-snapshots/` are local and ignored by Git. Do not commit credentials, database dumps, `frontend/node_modules/`, `frontend/dist/`, or `backend/target/`.
 - The default demo credentials are not deployment credentials. Check `README.md` and `.env.example` when configuring services.
+
+## Cross-platform sync rule (Mandatory)
+
+- **Web and Flutter Mobile MUST be updated in sync by default**: Jiaxian Community Web (`/Users/redschapira/JiaxianOp`) and Flutter Mobile (`/Users/redschapira/GoogleDesign/AppPlatform/apps/jiaxian`) evolve as one unified product. Unless the user explicitly requests a single-platform change, any change to community channels/content, accounts & avatars, live/video cards, XiaoJia companion behavior, appearance settings placement, or core UX must be implemented on **both Web and Flutter Mobile together**, verified on both ends (Web/backend tests + `flutter analyze && flutter test`), and synced to presentation screenshots under `/Users/redschapira/GoogleDesign/jiaxian-5yr-plan` when applicable.

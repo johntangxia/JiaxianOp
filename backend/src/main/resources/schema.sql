@@ -314,6 +314,25 @@ CREATE TABLE IF NOT EXISTS community_story (
     featured_order INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS community_story_image (
+    content_id BIGINT NOT NULL REFERENCES community_story(content_id) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    image_url VARCHAR(1000) NOT NULL,
+    PRIMARY KEY (content_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS community_demo_hot_snapshot (
+    sample_key VARCHAR(80) PRIMARY KEY,
+    as_of TIMESTAMP NOT NULL,
+    pinned_id BIGINT REFERENCES community_story(content_id) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS community_demo_hot_story (
+    sample_key VARCHAR(80) NOT NULL REFERENCES community_demo_hot_snapshot(sample_key) ON DELETE CASCADE,
+    content_id BIGINT NOT NULL REFERENCES community_story(content_id) ON DELETE CASCADE,
+    participants INTEGER NOT NULL CHECK (participants > 0),
+    PRIMARY KEY (sample_key, content_id)
+);
+
 CREATE TABLE IF NOT EXISTS community_draft (
     draft_id VARCHAR(36) PRIMARY KEY,
     owner_id BIGINT NOT NULL REFERENCES employee(id) ON DELETE CASCADE,

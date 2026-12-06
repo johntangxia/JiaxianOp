@@ -769,3 +769,23 @@ html[data-scrolled="true"] .lg-capsule {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* ==========================================================================
+   XiaoJia Localized Micro-Habitat Landing Physics (Zero Whole-Card Recolor)
+   ========================================================================== */
+[data-xiaojia-landing="true"] {
+  animation: xj-card-cushion-squish 0.44s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+@keyframes xj-card-cushion-squish {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(2.2px) scale(0.998, 0.995); }
+  68% { transform: translateY(-0.6px) scale(1.001, 1.001); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-xiaojia-landing="true"] {
+    animation: none !important;
+  }
+}

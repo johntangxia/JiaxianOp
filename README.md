@@ -76,7 +76,11 @@ scripts/create-community-demo-db.sh
 docker compose --profile community-demo up -d --build community-web
 ```
 
-打开 [稼先社区 Demo](http://localhost:8092/community)。手机和 PC 使用同一站点，默认是「推荐」，可切换 28 个频道、搜索、阅读和发布。直播提供预告、预约与样例回放。图文封面来自原型中的 Taylor Vick 与 He Junhui 摄影。演示回放是 12 秒无声短片。
+打开 [稼先社区 Demo](http://localhost:8092/community)。手机和 PC 使用同一红白主题，默认进入「推荐」。内容流在 PC 上双列、手机上单列，展示纯文、右侧单图、三图和视频。23 个领域频道各带 20 条新版模拟内容，5 个综合频道按关注、推荐、热榜、直播和视频的规则组织。新 Demo 会话预置一个演示关注账号，读者可以取消关注。直播提供预告、预约和样例回放。图文封面来自 Taylor Vick 与 He Junhui 摄影，视频中的本地 12 秒无声片段用于演示播放，技术说明见各条正文。
+
+[稼先热榜](http://localhost:8092/community/channels/trending) 提供全站、技术讨论和视频三个单列榜单。近期榜单按最近 24 小时的有效参与人数去重排序。Demo 的图文或视频榜不足 20 条时，三个榜单显示同一固定时段的模拟样本。样本参与数单独保存，不计入运营看板。首次升级会追加新版样例，已存在的内容和批次会保留。
+
+运行 `python3 scripts/smoke-community.py --catalog-only` 可以核对 28 个频道的条目数、分页、热榜分区和本地媒体。该检查使用新的虚构演示会话，无需发布验收文章。
 
 「我的 → 运营分析平台」默认向 Demo 浏览者开放。社区 Demo 使用 `jiaxian_community_demo`、Redis 库 2 和独立的 Kafka 配置。应用只绑定本机端口，历史模拟器与管理写入口受限。历史分析演示仍通过 [8090](http://localhost:8090/) 访问。社区分析可用 `scripts/smoke-community.py` 对账。它会创建一篇带有验收标记的样例文章。
 
