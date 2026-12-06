@@ -1043,3 +1043,70 @@ video.community-reader-image { object-fit: contain; }
     box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.14), 0 4px 10px -4px rgba(0, 122, 255, 0.25);
   }
 }
+
+/* F09: 70/30 Breakthrough Pill & Cross-Domain Collision Board */
+.f09-break-pill {
+  margin-left: auto;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 122, 255, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.f09-break-pill.active {
+  background: linear-gradient(135deg, rgba(0, 122, 255, 0.14), rgba(14, 165, 233, 0.14));
+  border-color: rgba(0, 122, 255, 0.45);
+  color: #0051d5;
+}
+.f09-collision-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 122, 255, 0.25);
+  background: rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.f09-collision-tab small { font-size: 11.5px; color: #64748b; }
+.f09-collision-tab.active {
+  background: linear-gradient(135deg, #007aff, #0051d5);
+  color: #fff;
+  border-color: transparent;
+}
+.f09-collision-tab.active small { color: rgba(255, 255, 255, 0.86); }
+.f09-collision-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(0, 122, 255, 0.08);
+  border: 1px solid rgba(0, 122, 255, 0.22);
+  font-size: 12.5px;
+  color: #0f172a;
+}
+.f09-collision-banner span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #007aff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.f09-intensity {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 800;
+}

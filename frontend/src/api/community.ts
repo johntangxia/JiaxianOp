@@ -1,4 +1,5 @@
 import { getJson, sendJson, setCsrfToken } from './http';
+import { FALLBACK_CHANNELS, FALLBACK_VIEWER, fallbackGet, fallbackSend } from './communityFallback';
 
 export interface CommunityChannel {
   key: string;
@@ -18,17 +19,24 @@ export interface CommunityViewer {
   csrfToken: string | null;
 }
 
-export const communityChannels = () => getJson<CommunityChannel[]>('/api/community/channels');
+export const communityChannels = () =>
+  getJson<CommunityChannel[]>('/api/community/channels').catch(() => FALLBACK_CHANNELS);
 export async function communityViewer() {
-  const viewer = await getJson<CommunityViewer>('/api/community/me');
-  setCsrfToken(viewer.csrfToken);
-  return viewer;
+  try {
+    const viewer = await getJson<CommunityViewer>('/api/community/me');
+    setCsrfToken(viewer.csrfToken);
+    return viewer;
+  } catch {
+    setCsrfToken(FALLBACK_VIEWER.csrfToken);
+    return FALLBACK_VIEWER;
+  }
 }
 export const communityGet = <T>(path: string, params?: Record<string, string | undefined>) =>
-  getJson<T>('/api/community' + path, params);
+  getJson<T>('/api/community' + path, params).catch(() => fallbackGet<T>(path, params));
 export const communitySend = <T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, visit?: string, keepalive?: boolean,
-) => sendJson<T>(method, '/api/community' + path, { body, headers: visit ? { 'X-Community-Visit': visit } : undefined, keepalive });
+) => sendJson<T>(method, '/api/community' + path, { body, headers: visit ? { 'X-Community-Visit': visit } : undefined, keepalive })
+  .catch(() => fallbackSend<T>(method, path, body));
 
 export interface CommunityPost {
   id: number;

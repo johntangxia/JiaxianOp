@@ -4,6 +4,8 @@ import { useXiaoJia } from '../../assistant/useXiaoJia';
 import type { XiaoJiaTab } from '../../assistant/types';
 import XiaoJiaAvatar from './XiaoJiaAvatar.vue';
 import XiaoJiaBrainPanel from './XiaoJiaBrainPanel.vue';
+import XiaoJiaTradeoffStudio from './XiaoJiaTradeoffStudio.vue';
+import XiaoJiaBackstageBriefing from './XiaoJiaBackstageBriefing.vue';
 
 const xj = useXiaoJia();
 const { state, currentAvatar, currentProvider, pendingApprovalCount, connectors } = xj;
@@ -203,6 +205,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown));
 
               <!-- 1. FEED TAB (Muse-style proactive actionable briefing) -->
               <div v-if="state.activeTab === 'feed'" class="xj-pane-scroll">
+                <XiaoJiaBackstageBriefing />
                 <section class="xj-hero-card">
                   <XiaoJiaAvatar :size="68" action="happy" show-ground-shadow />
                   <div>
@@ -340,6 +343,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown));
 
               <!-- 3. SKILLS & CONNECTORS TAB (WorkBuddy capabilities + Muse Goals) -->
               <div v-else-if="state.activeTab === 'skills'" class="xj-pane-scroll">
+                <XiaoJiaTradeoffStudio />
                 <section class="xj-section-box">
                   <div class="xj-box-title">已挂载稼先双端连接器 (4)</div>
                   <div class="xj-conn-grid">

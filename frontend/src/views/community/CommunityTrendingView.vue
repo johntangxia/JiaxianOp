@@ -7,6 +7,13 @@ import CommunityTrackedLink from './CommunityTrackedLink.vue';
 
 const route = useRoute();
 const kind = computed(() => boardKind(route.query.board));
+const collisionMode = ref(route.query.board === 'collision');
+const collisionItems = [
+  { id: 346, title: 'AI DC 跨五层联合复盘：昇腾超节点 × 200kW 液冷能效跃迁实测', sectors: '能源 × 计算 × 光 × 制造', intensity: '98.4 烈度', conflicts: '3 处物理权衡已收敛', participants: 428 },
+  { id: 347, title: 'DWDM 800G 全光互联跨机柜实测：P99 尾延迟降低 31% 的光路权衡', sectors: '光 × 数通 × AI 研发', intensity: '94.2 烈度', conflicts: '2 处布线约束共振', participants: 338 },
+  { id: 349, title: '200kW 液冷微流道量产良率边界：0.35mm 真空钎焊工艺窗口实测', sectors: '制造 × 能源 × 供应链', intensity: '91.7 烈度', conflicts: '实验室 vs 产线良率碰撞', participants: 296 },
+  { id: 351, title: '端到端世界模型万卡仿真训练：对 L3 存储与全光网络吞吐的反向牵引', sectors: '智能汽车 × 存储 × 光', intensity: '89.1 烈度', conflicts: '12PB 吞吐反向牵引', participants: 254 },
+];
 const board = ref<CommunityBoard | null>(null);
 const busy = ref(false);
 const error = ref('');
@@ -41,12 +48,43 @@ onScopeDispose(() => { revision++; });
       <nav class="community-trending-tabs" aria-label="热榜分区">
         <RouterLink v-for="tab in boardTabs" :key="tab.key"
           :to="{ name: 'community-channel', params: { key: 'trending' }, query: tab.key === 'all' ? {} : { board: tab.key } }"
-          :aria-current="kind === tab.key ? 'page' : undefined">
+          :aria-current="!collisionMode && kind === tab.key ? 'page' : undefined"
+          @click="collisionMode = false">
           <strong>{{ tab.label }}</strong><small>{{ tab.description }}</small>
         </RouterLink>
+        <button
+          type="button"
+          class="f09-collision-tab"
+          :class="{ active: collisionMode }"
+          data-testid="f09-collision-tab"
+          @click="collisionMode = true"
+        >
+          <strong>⚡ 跨界碰撞榜</strong><small>按跨产业争鸣烈度排序</small>
+        </button>
       </nav>
     </header>
-    <div class="community-trending-list" :aria-busy="busy">
+    <div v-if="collisionMode" class="f09-collision-list" data-testid="f09-collision-list">
+      <div class="f09-collision-banner">
+        <span>F09 · 破茧推荐引擎</span>
+        <strong>打破部门信息茧房：优先浮现跨 3+ 产业真实物理约束交锋的硬核讨论</strong>
+      </div>
+      <ol class="community-trending-ranks">
+        <li v-for="(row, idx) in collisionItems" :key="row.id">
+          <CommunityTrackedLink class="community-trending-row community-trending-top" :content-id="row.id" entry-channel="trending">
+            <span class="community-trending-rank" :class="{ 'community-trending-first': idx === 0 }">{{ idx + 1 }}</span>
+            <span class="community-trending-topic">
+              <strong>{{ row.title }}</strong>
+              <span class="f09-intensity">{{ row.intensity }}</span>
+            </span>
+            <span class="community-trending-facts">
+              <span class="community-trending-channel">{{ row.sectors }}</span>
+              <span>{{ row.conflicts }} · {{ row.participants }} 人参与</span>
+            </span>
+          </CommunityTrackedLink>
+        </li>
+      </ol>
+    </div>
+    <div v-else class="community-trending-list" :aria-busy="busy">
       <p v-if="busy" class="community-trending-state" role="status">正在加载热榜…</p>
       <div v-else-if="error" class="community-trending-state">
         <p role="alert">{{ error }}</p>

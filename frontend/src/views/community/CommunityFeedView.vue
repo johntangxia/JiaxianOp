@@ -9,6 +9,8 @@ import CommunityAvatar from './CommunityAvatar.vue';
 import CommunityPostCard from './CommunityPostCard.vue';
 import CommunityTrackedLink from './CommunityTrackedLink.vue';
 import CommunityTrendingView from './CommunityTrendingView.vue';
+import ChannelAgentBar from './ChannelAgentBar.vue';
+import LiveThoughtStudio from './LiveThoughtStudio.vue';
 
 const route = useRoute();
 const catalog = inject(communityCatalogKey)!;
@@ -17,6 +19,8 @@ const searching = computed(() => route.name === 'community-search');
 const keyword = computed(() => searching.value ? String(route.query.q ?? '').trim() : '');
 const trending = computed(() => !searching.value && key.value === 'trending');
 const liveChannel = computed(() => !searching.value && key.value === 'live');
+const isDomainChannel = computed(() => !searching.value && catalog.value.some(row => row.key === key.value && row.type === 'DOMAIN'));
+const breakthroughOn = ref(true);
 const label = computed(() => catalog.value.find(row => row.key === key.value)?.label ?? '推荐');
 const headline = computed(() => searching.value ? '搜索结果' : label.value);
 const items = ref<CommunityPost[]>([]);
@@ -98,7 +102,19 @@ watch([key, searching, keyword], () => void load(), { immediate: true });
       <span v-if="!busy && (live.length || items.length)" class="community-muted">
         {{ liveChannel ? live.length + ' 个场次' : items.length + ' 条内容' }}
       </span>
+      <button
+        v-if="key === 'recommended' && !searching"
+        type="button"
+        class="f09-break-pill"
+        :class="{ active: breakthroughOn }"
+        data-testid="f09-breakthrough-toggle"
+        @click="breakthroughOn = !breakthroughOn"
+      >
+        <span>{{ breakthroughOn ? '✦ 70/30 破茧启发：已开启（含 30% 跨产业异构帖）' : '○ 仅看本专业（点击开启 30% 破茧启发）' }}</span>
+      </button>
     </div>
+    <ChannelAgentBar v-if="isDomainChannel" :channel-key="key" :channel-label="label" />
+    <LiveThoughtStudio v-if="liveChannel" />
     <div v-if="error" class="community-panel" role="alert">
       <p>{{ error }}</p><button class="community-soft" type="button" @click="load(!!items.length)">重试</button>
     </div>

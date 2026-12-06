@@ -98,7 +98,14 @@ function onGlobalShortcut(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onGlobalShortcut));
+onMounted(() => {
+  window.addEventListener('keydown', onGlobalShortcut);
+  if (route.query.openXiaojia === '1') {
+    const t = String(route.query.tab || 'feed');
+    const validTab = ['feed', 'chat', 'skills', 'brain'].includes(t) ? (t as 'feed' | 'chat' | 'skills' | 'brain') : 'feed';
+    xiaoJia.openWorkbench({ tab: validTab });
+  }
+});
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalShortcut);
 });
@@ -160,9 +167,9 @@ void start();
           <RouterLink class="community-primary ios-pressable" to="/community/publish">
             <Plus aria-hidden="true" />发布
           </RouterLink>
-          <RouterLink v-if="viewer?.canOpenOperations" class="community-ops-pill ios-pressable" to="/">
+          <RouterLink v-if="viewer?.canOpenOperations" class="community-ops-pill ios-pressable" to="/community/ops-radar">
             <span class="ios-pulse-dot" aria-hidden="true"></span>
-            <span>运营分析</span>
+            <span>创新雷达</span>
           </RouterLink>
           <RouterLink class="community-account-link ios-pressable" to="/community/me">
             <CommunityAvatar :name="viewer?.displayName || '林知行'" :size="24" />
@@ -172,6 +179,23 @@ void start();
         </div>
       </div>
     </header>
+
+    <div v-if="status === 'ready'" class="community-hub-strip">
+      <div class="community-hub-strip-inner">
+        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-warroom' }" to="/community/warroom">
+          <span class="hub-dot is-blue" />作战沙盘
+        </RouterLink>
+        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-dikw' }" to="/community/dikw">
+          <span class="hub-dot is-cyan" />DIKW 图谱
+        </RouterLink>
+        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-ops-radar' }" to="/community/ops-radar">
+          <span class="hub-dot is-green" />敏捷运营雷达
+        </RouterLink>
+        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-security' }" to="/community/security-center">
+          <span class="hub-dot is-amber" />L5 分身安全中心
+        </RouterLink>
+      </div>
+    </div>
 
     <nav v-if="status === 'ready' && showChannels" class="community-channelbar" aria-label="社区频道">
       <div class="community-channelbar-inner lg-capsule">
@@ -289,4 +313,45 @@ void start();
   border-color: rgba(0, 122, 255, 0.35);
   color: var(--apple-blue, #007aff);
 }
+.community-hub-strip {
+  max-width: 1120px;
+  margin: 6px auto 0;
+  padding: 0 18px;
+}
+.community-hub-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+  transition: all 0.2s ease;
+}
+.hub-chip:hover,
+.hub-chip.active {
+  background: rgba(0, 122, 255, 0.12);
+  border-color: rgba(0, 122, 255, 0.38);
+  color: #0051d5;
+}
+.hub-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.hub-dot.is-blue { background: #007aff; }
+.hub-dot.is-cyan { background: #0ea5e9; }
+.hub-dot.is-green { background: #10b981; }
+.hub-dot.is-amber { background: #f59e0b; }
 </style>
