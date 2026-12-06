@@ -1,0 +1,328 @@
+{
+  "baseline": {
+    "runId": "db8525a4-73b6-4339-a89e-c239c65076ff",
+    "status": "SUCCEEDED",
+    "stage": "complete",
+    "progress": 100,
+    "config": {
+      "scenario": "IMPROVEMENT",
+      "version": 1,
+      "seed": 42,
+      "from": "2026-11-20",
+      "to": "2026-12-03",
+      "visits": 1000,
+      "members": 100,
+      "contentCount": 24,
+      "sourceWeightsBps": {
+        "w3search": 730,
+        "voice": 240,
+        "welink": 3370,
+        "pending": 340,
+        "direct": 560,
+        "app": 1790,
+        "w3": 2150,
+        "otherSite": 590,
+        "public": 230
+      },
+      "activityWeightsBps": {
+        "otherChannel": 250,
+        "detailRecommend": 470,
+        "search": 600,
+        "personal": 1330,
+        "channel": 1250,
+        "interact": 840,
+        "oldHome": 820,
+        "expert": 610,
+        "other": 3630,
+        "domain": 200
+      },
+      "channelKeys": [
+        "ai-learning",
+        "wireless",
+        "strategy"
+      ],
+      "funnel": {
+        "recommendationClickBps": 2000,
+        "questionBps": 2800,
+        "replyBps": 7000,
+        "returnBps": 6000,
+        "replyDelayMinutes": 180
+      }
+    },
+    "resultSummary": {
+      "visits": 1000,
+      "impressions": 2000,
+      "initialExposures": 1000,
+      "clicks": 1217,
+      "pv": 1217,
+      "continuingVisits": 217,
+      "interactions": 532,
+      "points": 18814,
+      "members": 100,
+      "content": 24,
+      "eligibleQuestions": 120,
+      "repliedQuestions": 87,
+      "eligibleReaders": 58,
+      "returningReaders": 58,
+      "discussionReturningReaders": 35,
+      "sources": {
+        "welink": 337,
+        "w3": 215,
+        "app": 179,
+        "w3search": 73,
+        "otherSite": 59,
+        "direct": 56,
+        "voice": 24,
+        "public": 23,
+        "pending": 34
+      },
+      "activities": {
+        "browse": 217,
+        "channel": 126,
+        "comment": 255,
+        "detailRecommend": 46,
+        "domain": 15,
+        "expert": 53,
+        "interact": 99,
+        "oldHome": 86,
+        "other": 349,
+        "otherChannel": 28,
+        "personal": 138,
+        "search": 60
+      }
+    },
+    "failureMessage": null,
+    "createdAt": "2026-12-03T18:00:41.859054",
+    "cancelRequested": false
+  },
+  "variant": {
+    "runId": "6450450a-5070-4b20-a40d-8ffff9ac7019",
+    "status": "SUCCEEDED",
+    "stage": "complete",
+    "progress": 100,
+    "config": {
+      "scenario": "IMPROVEMENT",
+      "version": 1,
+      "seed": 42,
+      "from": "2026-11-20",
+      "to": "2026-12-03",
+      "visits": 1000,
+      "members": 100,
+      "contentCount": 24,
+      "sourceWeightsBps": {
+        "w3search": 730,
+        "voice": 240,
+        "welink": 3370,
+        "pending": 340,
+        "direct": 560,
+        "app": 1790,
+        "w3": 2150,
+        "otherSite": 590,
+        "public": 230
+      },
+      "activityWeightsBps": {
+        "otherChannel": 250,
+        "detailRecommend": 470,
+        "search": 600,
+        "personal": 1330,
+        "channel": 1250,
+        "interact": 840,
+        "oldHome": 820,
+        "expert": 610,
+        "other": 3630,
+        "domain": 200
+      },
+      "channelKeys": [
+        "ai-learning",
+        "wireless",
+        "strategy"
+      ],
+      "funnel": {
+        "recommendationClickBps": 3000,
+        "questionBps": 2800,
+        "replyBps": 7000,
+        "returnBps": 6000,
+        "replyDelayMinutes": 180
+      }
+    },
+    "resultSummary": {
+      "visits": 1000,
+      "impressions": 2000,
+      "initialExposures": 1000,
+      "clicks": 1323,
+      "pv": 1323,
+      "continuingVisits": 323,
+      "interactions": 532,
+      "points": 19026,
+      "members": 100,
+      "content": 24,
+      "eligibleQuestions": 120,
+      "repliedQuestions": 87,
+      "eligibleReaders": 58,
+      "returningReaders": 58,
+      "discussionReturningReaders": 35,
+      "sources": {
+        "welink": 337,
+        "w3": 215,
+        "app": 179,
+        "w3search": 73,
+        "otherSite": 59,
+        "direct": 56,
+        "voice": 24,
+        "public": 23,
+        "pending": 34
+      },
+      "activities": {
+        "browse": 323,
+        "channel": 126,
+        "comment": 255,
+        "detailRecommend": 46,
+        "domain": 15,
+        "expert": 53,
+        "interact": 99,
+        "oldHome": 86,
+        "other": 349,
+        "otherChannel": 28,
+        "personal": 138,
+        "search": 60
+      }
+    },
+    "failureMessage": null,
+    "createdAt": "2026-12-03T18:01:57.145144",
+    "cancelRequested": false
+  },
+  "elapsedSeconds": [
+    75.2,
+    76.0
+  ],
+  "metrics": {
+    "visits": {
+      "key": "visits",
+      "label": "访问次数",
+      "unit": "count",
+      "baseline": {
+        "value": 1000.0,
+        "numerator": 1000,
+        "denominator": null
+      },
+      "variant": {
+        "value": 1000.0,
+        "numerator": 1000,
+        "denominator": null
+      },
+      "delta": 0.0
+    },
+    "pv": {
+      "key": "pv",
+      "label": "详情 PV",
+      "unit": "count",
+      "baseline": {
+        "value": 1217.0,
+        "numerator": 1217,
+        "denominator": null
+      },
+      "variant": {
+        "value": 1323.0,
+        "numerator": 1323,
+        "denominator": null
+      },
+      "delta": 106.0
+    },
+    "pvPerVisit": {
+      "key": "pvPerVisit",
+      "label": "每次访问 PV",
+      "unit": "average",
+      "baseline": {
+        "value": 1.217,
+        "numerator": 1217,
+        "denominator": 1000
+      },
+      "variant": {
+        "value": 1.323,
+        "numerator": 1323,
+        "denominator": 1000
+      },
+      "delta": 0.10599999999999987
+    },
+    "continueRate": {
+      "key": "continueRate",
+      "label": "继续浏览率",
+      "unit": "percent",
+      "baseline": {
+        "value": 0.217,
+        "numerator": 217,
+        "denominator": 1000
+      },
+      "variant": {
+        "value": 0.323,
+        "numerator": 323,
+        "denominator": 1000
+      },
+      "delta": 0.10600000000000001
+    },
+    "interactions": {
+      "key": "interactions",
+      "label": "互动次数",
+      "unit": "count",
+      "baseline": {
+        "value": 532.0,
+        "numerator": 532,
+        "denominator": null
+      },
+      "variant": {
+        "value": 532.0,
+        "numerator": 532,
+        "denominator": null
+      },
+      "delta": 0.0
+    },
+    "replyRate": {
+      "key": "replyRate",
+      "label": "7 天回复率",
+      "unit": "percent",
+      "baseline": {
+        "value": 0.725,
+        "numerator": 87,
+        "denominator": 120
+      },
+      "variant": {
+        "value": 0.725,
+        "numerator": 87,
+        "denominator": 120
+      },
+      "delta": 0.0
+    },
+    "returnRate": {
+      "key": "returnRate",
+      "label": "回复后 7 天回访率",
+      "unit": "percent",
+      "baseline": {
+        "value": 1.0,
+        "numerator": 58,
+        "denominator": 58
+      },
+      "variant": {
+        "value": 1.0,
+        "numerator": 58,
+        "denominator": 58
+      },
+      "delta": 0.0
+    },
+    "discussionReturnRate": {
+      "key": "discussionReturnRate",
+      "label": "回复后回到原讨论",
+      "unit": "percent",
+      "baseline": {
+        "value": 0.603448275862069,
+        "numerator": 35,
+        "denominator": 58
+      },
+      "variant": {
+        "value": 0.603448275862069,
+        "numerator": 35,
+        "denominator": 58
+      },
+      "delta": 0.0
+    }
+  }
+}
