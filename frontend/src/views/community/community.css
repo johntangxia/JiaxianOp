@@ -31,13 +31,13 @@
   outline-offset: 2px;
 }
 .community-ui svg { width: 17px; height: 17px; flex: none; }
+.community-ui .community-rich-avatar svg { width: 100%; height: 100%; display: block; }
 
-/* ---- Floating Liquid Glass 3-Capsule Masthead ---- */
+/* ---- Floating Liquid Glass 3-Capsule Masthead (scrolls away naturally) ---- */
 .community-mast {
-  position: sticky;
-  top: 10px;
-  z-index: 35;
-  padding: 4px var(--jx-gutter);
+  position: relative;
+  z-index: 20;
+  padding: 10px var(--jx-gutter) 4px;
 }
 .community-mast-inner {
   max-width: var(--jx-shell);
@@ -100,10 +100,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1 1 280px;
-  max-width: 440px;
-  min-width: 0;
-  min-height: 46px;
+  margin-left: auto;
+  flex: 0 1 310px;
+  max-width: 310px;
+  min-width: 180px;
+  min-height: 44px;
   padding: 0 14px;
   color: var(--jx-muted);
 }
@@ -210,11 +211,12 @@
   white-space: nowrap;
 }
 
-/* ---- Floating Liquid Glass Channel Ribbon ---- */
+/* ---- Floating Liquid Glass Channel Ribbon (sticky on scroll) ---- */
 .community-channelbar {
-  position: relative;
-  z-index: 10;
-  padding: 12px var(--jx-gutter) 4px;
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  padding: 6px var(--jx-gutter) 4px;
 }
 .community-channelbar-inner {
   max-width: var(--jx-shell);
@@ -665,33 +667,45 @@
   font-weight: 560;
 }
 .community-trending-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 4px;
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.05);
-  width: fit-content;
+  width: 100%;
 }
-.community-trending-tabs a {
-  min-width: min(132px, 28%);
-  padding: 7px 14px;
+.community-trending-tabs :is(a, button) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
   border: 1px solid transparent;
   border-radius: 12px;
   background: transparent;
   color: var(--jx-muted);
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
   transition: transform 180ms var(--ease-ios-spring), background-color 180ms ease-out, color 160ms ease-out, box-shadow 200ms ease-out;
 }
-.community-trending-tabs a:active { transform: scale(0.96); }
-.community-ui .community-trending-tabs a[aria-current="page"] {
+.community-trending-tabs :is(a, button):active { transform: scale(0.96); }
+.community-ui .community-trending-tabs :is(a, button)[aria-current="page"] {
   color: var(--jx-ink);
   background: #ffffff;
   border-color: rgba(0, 0, 0, 0.07);
   box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgba(0, 0, 0, 0.14);
 }
-.community-trending-tabs a:focus-visible { outline-color: var(--jx-blue); }
-.community-trending-tabs a :is(strong, small) { display: block; }
+.community-trending-tabs :is(a, button):focus-visible { outline-color: var(--jx-blue); }
+.community-trending-tabs :is(a, button) :is(strong, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .community-trending-tabs small { margin-top: 2px; font-size: 11px; opacity: 0.8; }
+@media (max-width: 600px) {
+  .community-trending-tabs {
+    grid-template-columns: repeat(4, minmax(126px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
 .community-trending-list {
   padding: 12px 18px 16px;
 }
@@ -1061,26 +1075,6 @@ video.community-reader-image { object-fit: contain; }
   border-color: rgba(0, 122, 255, 0.45);
   color: #0051d5;
 }
-.f09-collision-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(0, 122, 255, 0.25);
-  background: rgba(255, 255, 255, 0.8);
-  color: #0f172a;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-}
-.f09-collision-tab small { font-size: 11.5px; color: #64748b; }
-.f09-collision-tab.active {
-  background: linear-gradient(135deg, #007aff, #0051d5);
-  color: #fff;
-  border-color: transparent;
-}
-.f09-collision-tab.active small { color: rgba(255, 255, 255, 0.86); }
 .f09-collision-banner {
   display: flex;
   align-items: center;

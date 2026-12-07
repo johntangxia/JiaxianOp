@@ -78,7 +78,7 @@ function citeActive() {
   <section class="f10-studio" data-testid="f10-live-studio">
     <div class="f10-head">
       <div>
-        <span class="f10-pill">F10 · 直播与视频 · 思想同传 × 帧级多模态论据切片</span>
+        <span class="f10-pill">直播回放 · 思想同传 × 帧级多模态论据切片</span>
         <h2>AI DC 跨五层联合评审回放 · 2 小时浓缩 3 分钟思想图谱</h2>
       </div>
       <div class="f10-head-right">

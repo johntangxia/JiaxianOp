@@ -12,9 +12,9 @@ export const communityRoutes: RouteRecordRaw = {
     { path: 'search', name: 'community-search', component: () => import('../views/community/CommunityFeedView.vue') },
     { path: 'publish', name: 'community-publish', component: () => import('../views/community/CommunityComposeView.vue') },
     { path: 'me', name: 'community-profile', component: () => import('../views/community/CommunityProfileView.vue') },
-    { path: 'warroom', name: 'community-warroom', component: () => import('../views/community/WarroomView.vue') },
-    { path: 'dikw', name: 'community-dikw', component: () => import('../views/community/DikwGraphView.vue') },
-    { path: 'ops-radar', name: 'community-ops-radar', component: () => import('../views/community/OpsRadarView.vue') },
-    { path: 'security-center', name: 'community-security', component: () => import('../views/community/SecurityCenterView.vue') },
+    { path: 'warroom', redirect: '/warroom' },
+    { path: 'dikw', redirect: '/dikw' },
+    { path: 'ops-radar', redirect: '/ops-radar' },
+    { path: 'security-center', redirect: '/admin/security-center' },
   ],
 };

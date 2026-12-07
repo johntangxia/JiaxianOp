@@ -7,10 +7,10 @@ import { formatCommunityDate } from '../../community/format';
 import { interactionVisit, track } from '../../community/telemetry';
 import CommunityAvatar from './CommunityAvatar.vue';
 import CommunityPostCard from './CommunityPostCard.vue';
+import ExpertTierBadge from './ExpertTierBadge.vue';
 import CommunityTrackedLink from './CommunityTrackedLink.vue';
 import CommunityTrendingView from './CommunityTrendingView.vue';
-import ChannelAgentBar from './ChannelAgentBar.vue';
-import LiveThoughtStudio from './LiveThoughtStudio.vue';
+import AiLearningChannelView from './ai-learning/AiLearningChannelView.vue';
 
 const route = useRoute();
 const catalog = inject(communityCatalogKey)!;
@@ -19,8 +19,7 @@ const searching = computed(() => route.name === 'community-search');
 const keyword = computed(() => searching.value ? String(route.query.q ?? '').trim() : '');
 const trending = computed(() => !searching.value && key.value === 'trending');
 const liveChannel = computed(() => !searching.value && key.value === 'live');
-const isDomainChannel = computed(() => !searching.value && catalog.value.some(row => row.key === key.value && row.type === 'DOMAIN'));
-const breakthroughOn = ref(true);
+const aiLearningChannel = computed(() => !searching.value && key.value === 'ai-learning');
 const label = computed(() => catalog.value.find(row => row.key === key.value)?.label ?? '推荐');
 const headline = computed(() => searching.value ? '搜索结果' : label.value);
 const items = ref<CommunityPost[]>([]);
@@ -97,24 +96,12 @@ watch([key, searching, keyword], () => void load(), { immediate: true });
 <template>
   <CommunityTrendingView v-if="trending" />
   <section v-else class="community-feed-main" :aria-busy="busy">
-    <div class="community-stream-heading">
+    <div v-if="searching" class="community-stream-heading">
       <h1>{{ headline }}</h1>
-      <span v-if="!busy && (live.length || items.length)" class="community-muted">
-        {{ liveChannel ? live.length + ' 个场次' : items.length + ' 条内容' }}
-      </span>
-      <button
-        v-if="key === 'recommended' && !searching"
-        type="button"
-        class="f09-break-pill"
-        :class="{ active: breakthroughOn }"
-        data-testid="f09-breakthrough-toggle"
-        @click="breakthroughOn = !breakthroughOn"
-      >
-        <span>{{ breakthroughOn ? '✦ 70/30 破茧启发：已开启（含 30% 跨产业异构帖）' : '○ 仅看本专业（点击开启 30% 破茧启发）' }}</span>
-      </button>
+      <span v-if="!busy && items.length" class="community-muted">{{ items.length }} 条内容</span>
     </div>
-    <ChannelAgentBar v-if="isDomainChannel" :channel-key="key" :channel-label="label" />
-    <LiveThoughtStudio v-if="liveChannel" />
+    <AiLearningChannelView v-if="aiLearningChannel" />
+    <template v-else>
     <div v-if="error" class="community-panel" role="alert">
       <p>{{ error }}</p><button class="community-soft" type="button" @click="load(!!items.length)">重试</button>
     </div>
@@ -135,7 +122,8 @@ watch([key, searching, keyword], () => void load(), { immediate: true });
             <h2>{{ row.title }}</h2>
             <div class="community-live-footer">
               <div class="community-live-host">
-                <CommunityAvatar :name="row.host" :size="24" />
+                <CommunityAvatar :name="row.host" :size="26" />
+                <ExpertTierBadge :name="row.host" variant="compact" />
                 <span>{{ row.host }}</span>
               </div>
               <button v-if="row.state === 'UPCOMING'" class="community-soft" type="button" :disabled="reservation !== undefined" @click="reserve(row)">
@@ -157,6 +145,7 @@ watch([key, searching, keyword], () => void load(), { immediate: true });
       <button v-if="next" class="community-soft community-load-more" type="button" :disabled="busy" @click="load(true)">
         {{ busy ? '加载中…' : '加载更多' }}
       </button>
+    </template>
     </template>
   </section>
 </template>

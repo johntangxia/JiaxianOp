@@ -2,7 +2,7 @@
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { communityTrendingBoard, type CommunityBoard } from '../../api/community';
-import { boardKind, boardTabs, isNewOnBoard, trendingWindow } from '../../community/trendingPresentation';
+import { boardKind, boardTabs, isNewOnBoard } from '../../community/trendingPresentation';
 import CommunityTrackedLink from './CommunityTrackedLink.vue';
 
 const route = useRoute();
@@ -39,12 +39,8 @@ onScopeDispose(() => { revision++; });
 </script>
 
 <template>
-  <section class="community-trending" aria-labelledby="community-trending-title">
+  <section class="community-trending" aria-label="稼先热榜">
     <header class="community-trending-head">
-      <div class="community-trending-heading">
-        <h1 id="community-trending-title">稼先热榜</h1>
-        <p v-if="board">{{ trendingWindow(board) }}</p>
-      </div>
       <nav class="community-trending-tabs" aria-label="热榜分区">
         <RouterLink v-for="tab in boardTabs" :key="tab.key"
           :to="{ name: 'community-channel', params: { key: 'trending' }, query: tab.key === 'all' ? {} : { board: tab.key } }"
@@ -54,12 +50,11 @@ onScopeDispose(() => { revision++; });
         </RouterLink>
         <button
           type="button"
-          class="f09-collision-tab"
-          :class="{ active: collisionMode }"
+          :aria-current="collisionMode ? 'page' : undefined"
           data-testid="f09-collision-tab"
           @click="collisionMode = true"
         >
-          <strong>⚡ 跨界碰撞榜</strong><small>按跨产业争鸣烈度排序</small>
+          <strong>跨界碰撞榜</strong><small>跨产业争鸣焦点</small>
         </button>
       </nav>
     </header>

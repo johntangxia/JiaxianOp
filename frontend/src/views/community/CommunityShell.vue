@@ -8,7 +8,6 @@ import { loadCommunityViewer, viewer } from '../../community/state';
 import CommunityAvatar from './CommunityAvatar.vue';
 import { communityCatalogKey } from '../../community/viewContext';
 import { track } from '../../community/telemetry';
-import XiaoJiaAvatar from '../../components/assistant/XiaoJiaAvatar.vue';
 import { useXiaoJia } from '../../assistant/useXiaoJia';
 import { useFluidDroplet } from '../../composables/useFluidDroplet';
 import { spawnWaterRipple } from '../../composables/useLiquidGlass';
@@ -26,13 +25,23 @@ const { droplet, wake, hoverPill, moveTo, hide, hoverAt, clearHover } = useFluid
 
 const channel = computed(() => typeof route.params.key === 'string' ? route.params.key : 'recommended');
 const directoryMode = computed(() => route.name === 'community-directory');
-const showChannels = computed(() => ['community-home', 'community-channel', 'community-search'].includes(String(route.name)));
+const activeChannelKey = computed<string | null>(() => {
+  const name = String(route.name || '');
+  if (name === 'community-home') return 'recommended';
+  if (name === 'community-channel') return channel.value;
+  if (name === 'community-content') {
+    const entry = typeof route.query.entry === 'string' ? route.query.entry : '';
+    return entry && catalog.value.some((c) => c.key === entry) ? entry : null;
+  }
+  return null;
+});
+const showChannels = computed(() => status.value === 'ready');
 provide(communityCatalogKey, catalog);
 
 function updateStripDroplet(animateStretch = true, scrollActive = false) {
   const strip = stripRef.value;
   if (!strip) return;
-  const key = route.name !== 'community-search' ? channel.value : null;
+  const key = activeChannelKey.value;
   if (!key) {
     hide();
     return;
@@ -54,7 +63,7 @@ function updateStripDroplet(animateStretch = true, scrollActive = false) {
 function onChannelHover(key: string) {
   const strip = stripRef.value;
   if (!strip) return;
-  const isActive = route.name !== 'community-search' && key === channel.value;
+  const isActive = key === activeChannelKey.value;
   if (isActive) {
     hoverAt(0, 0, true);
     return;
@@ -110,7 +119,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalShortcut);
 });
 
-watch([channel, () => route.name, catalog], () => {
+watch([activeChannelKey, () => route.name, catalog], () => {
   clearHover();
   void nextTick(() => updateStripDroplet(true, true));
 });
@@ -138,7 +147,6 @@ void start();
             <span class="ios-app-icon community-brand-icon" aria-hidden="true">稼</span>
             <strong>稼先社区</strong>
           </RouterLink>
-          <span class="community-sub-badge">技术社区</span>
         </div>
 
         <form v-if="status === 'ready'" class="lg-capsule community-search" role="search" @submit.prevent="search">
@@ -150,54 +158,21 @@ void start();
             aria-label="搜索内容或频道"
             placeholder="搜索芯片架构、技术讨论、文章和视频"
           />
-          <kbd class="community-kbd" aria-hidden="true">⌘K</kbd>
         </form>
 
         <div v-if="status === 'ready'" class="lg-capsule community-actions-capsule">
-          <button
-            type="button"
-            class="community-xiaojia-pill ios-pressable"
-            data-testid="community-open-xiaojia"
-            title="打开个人助理小稼（快捷键 ⌘J）"
-            @click="xiaoJia.openWorkbench({ tab: 'feed' })"
-          >
-            <XiaoJiaAvatar :size="26" show-dot />
-            <span>小稼</span>
-          </button>
           <RouterLink class="community-primary ios-pressable" to="/community/publish">
             <Plus aria-hidden="true" />发布
           </RouterLink>
-          <RouterLink v-if="viewer?.canOpenOperations" class="community-ops-pill ios-pressable" to="/community/ops-radar">
-            <span class="ios-pulse-dot" aria-hidden="true"></span>
-            <span>创新雷达</span>
-          </RouterLink>
           <RouterLink class="community-account-link ios-pressable" to="/community/me">
-            <CommunityAvatar :name="viewer?.displayName || '林知行'" :size="24" />
+            <CommunityAvatar :name="viewer?.displayName || '林知行'" :size="28" />
             <span>我的</span>
           </RouterLink>
-          <span v-if="viewer?.demo" class="community-demo-label">演示</span>
         </div>
       </div>
     </header>
 
-    <div v-if="status === 'ready'" class="community-hub-strip">
-      <div class="community-hub-strip-inner">
-        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-warroom' }" to="/community/warroom">
-          <span class="hub-dot is-blue" />作战沙盘
-        </RouterLink>
-        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-dikw' }" to="/community/dikw">
-          <span class="hub-dot is-cyan" />DIKW 图谱
-        </RouterLink>
-        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-ops-radar' }" to="/community/ops-radar">
-          <span class="hub-dot is-green" />敏捷运营雷达
-        </RouterLink>
-        <RouterLink class="hub-chip" :class="{ active: route.name === 'community-security' }" to="/community/security-center">
-          <span class="hub-dot is-amber" />L5 分身安全中心
-        </RouterLink>
-      </div>
-    </div>
-
-    <nav v-if="status === 'ready' && showChannels" class="community-channelbar" aria-label="社区频道">
+    <nav v-if="showChannels" class="community-channelbar" aria-label="社区频道">
       <div class="community-channelbar-inner lg-capsule">
         <div
           ref="stripRef"
@@ -246,7 +221,7 @@ void start();
             :key="row.id"
             :data-channel-key="row.key"
             :to="'/community/channels/' + row.key"
-            :class="{ selected: route.name !== 'community-search' && row.key === channel }"
+            :class="{ selected: row.key === activeChannelKey }"
             @pointerenter="onChannelHover(row.key)"
           >
             {{ row.label }}

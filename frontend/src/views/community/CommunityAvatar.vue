@@ -1,14 +1,116 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { isOrgAccountName, resolveExpertTier } from '../../community/expertTier';
 
 const props = withDefaults(defineProps<{
   name: string;
   channelKey?: string;
   size?: number;
+  showTierRing?: boolean;
 }>(), {
   channelKey: '',
   size: 26,
+  showTierRing: true,
 });
+
+// 1-to-1 bespoke photorealistic portraits (56) & PBR 3D org emblems (7) = 63 unique avatars
+const EXACT_AVATAR_MAP: Record<string, string> = {
+  // --- Organizations & Joint Taskforces (7 PBR 3D emblems) ---
+  '能源 × 昇腾 × 光网联合专班': 'org_joint_taskforce',
+  '乾崑智驾×鸿蒙座舱': 'org_smartcar_cockpit',
+  '光网FTTR全光视界': 'org_optical_fttr',
+  '华为云·CloudMatrix': 'org_cloudmatrix',
+  '数字能源·光储实验室': 'org_digital_power',
+  '昇腾超节点架构堂': 'org_ascend_supernode',
+  '诺亚方舟·大模型前沿': 'org_noah_ark',
+
+  // --- Male Senior Experts & Architects (43) ---
+  '林致远': 'lin_zhiyuan',
+  '周明远': 'zhou_mingyuan',
+  '陈景行': 'chen_jingxing',
+  '顾长风': 'gu_changfeng',
+  '贺明诚': 'he_mingcheng',
+  '方知行': 'fang_zhixing',
+  '程远山': 'cheng_yuanshan',
+  '陆星河': 'lu_xinghe',
+  '唐致远': 'tang_zhiyuan',
+  '丁一鸣': 'ding_yiming',
+  '冯越洋': 'feng_yueyang',
+  '叶晨光': 'ye_chenguang',
+  '姜守正': 'jiang_shouzheng',
+  '孙致和': 'sun_zhihe',
+  '徐子墨': 'xu_zimo',
+  '曹清源': 'cao_qingyuan',
+  '杜若衡': 'du_ruoheng',
+  '梁思齐': 'liang_siqi',
+  '潘启明': 'pan_qiming',
+  '罗嘉木': 'luo_jiamu',
+  '胡明澈': 'hu_mingche',
+  '袁致宁': 'yuan_zhining',
+  '谢清川': 'xie_qingchuan',
+  '赵凌云': 'zhao_lingyun',
+  '郑开元': 'zheng_kaiyuan',
+  '钱景行': 'qian_jingxing',
+  '高远帆': 'gao_yuanfan',
+  '魏明朗': 'wei_minglang',
+  '韩思远': 'han_siyuan',
+  '何景澄': 'he_jingcheng',
+  '叶清源': 'ye_qingyuan',
+  '周明轩': 'zhou_mingxuan',
+  '林远舟': 'lin_yuanzhou',
+  '段明哲': 'duan_mingzhe',
+  '沈沐风': 'shen_mufeng',
+  '沈知行': 'shen_zhixing',
+  '温景明': 'wen_jingming',
+  '谢明川': 'xie_mingchuan',
+  '赵景行': 'zhao_jingxing',
+  '陈志远': 'chen_zhiyuan',
+  '顾清扬': 'gu_qingyang',
+  '齐衡远': 'qi_hengyuan',
+  '苏砚白': 'su_yanbai',
+
+  // --- European Overseas Lab Scientists (2) ---
+  'Dr. Lukas Weber': 'dr_lukas_weber',
+  'Dr. Weber': 'dr_lukas_weber',
+  'Dr. Elena Rostova': 'dr_elena_rostova',
+
+  // --- Female Senior Experts & Architects (11) ---
+  '苏婉清': 'su_wanqing',
+  '沈知微': 'shen_zhiwei',
+  '林书瑶': 'lin_shuyao',
+  '林知夏': 'lin_zhixia',
+  '许清晏': 'xu_qingyan',
+  '宋文澜': 'song_wenlan',
+  '季安宁': 'ji_anning',
+  '沈怀瑾': 'shen_huaijin',
+  '程砚秋': 'cheng_yanqiu',
+  '许嘉宁': 'xu_jianing',
+  '陆知微': 'lu_zhiwei',
+};
+
+const PERSON_POOL = [
+  'lin_zhiyuan', 'zhou_mingyuan', 'chen_jingxing', 'gu_changfeng', 'he_mingcheng',
+  'fang_zhixing', 'cheng_yuanshan', 'lu_xinghe', 'tang_zhiyuan', 'su_wanqing',
+  'shen_zhiwei', 'lin_shuyao', 'lin_zhixia', 'xu_qingyan', 'song_wenlan',
+  'ji_anning', 'shen_huaijin', 'ding_yiming', 'feng_yueyang', 'ye_chenguang',
+  'jiang_shouzheng', 'sun_zhihe', 'xu_zimo', 'cao_qingyuan', 'du_ruoheng',
+  'liang_siqi', 'pan_qiming', 'luo_jiamu', 'hu_mingche', 'yuan_zhining',
+  'xie_qingchuan', 'zhao_lingyun', 'zheng_kaiyuan', 'qian_jingxing', 'gao_yuanfan',
+  'wei_minglang', 'han_siyuan', 'he_jingcheng', 'ye_qingyuan', 'zhou_mingxuan',
+  'lin_yuanzhou', 'duan_mingzhe', 'shen_mufeng', 'shen_zhixing', 'wen_jingming',
+  'xie_mingchuan', 'zhao_jingxing', 'chen_zhiyuan', 'gu_qingyang', 'qi_hengyuan',
+  'su_yanbai', 'cheng_yanqiu', 'xu_jianing', 'lu_zhiwei',
+];
+
+const ORG_POOL = [
+  'org_joint_taskforce',
+  'org_smartcar_cockpit',
+  'org_optical_fttr',
+  'org_cloudmatrix',
+  'org_digital_power',
+  'org_ascend_supernode',
+  'org_noah_ark',
+];
 
 function hashStr(s: string): number {
   let h = 2166136261;
@@ -19,276 +121,187 @@ function hashStr(s: string): number {
   return h >>> 0;
 }
 
-const isOrgAccount = computed(() => {
-  const n = props.name || '';
-  if (n.includes('×')) return true;
-  // Personal expert format: "2-3 char Chinese name · specialty" (space around dot)
-  if (/^[\u4e00-\u9fa5]{2,3}\s+·\s+/.test(n)) return false;
-  if (/(院|堂|联盟|工坊|实验室|视界|社|坊|室|联席|小组|组|部|营|前沿|架构|观察|一线|CloudMatrix|研究)$/.test(n)) return true;
-  if (/·/.test(n) && !/\s+·\s+/.test(n)) return true;
-  return false;
-});
+const isOrgAccount = computed(() => isOrgAccountName(props.name));
+const tierInfo = computed(() => (props.showTierRing ? resolveExpertTier(props.name) : null));
+const tier = computed(() => tierInfo.value?.tier ?? null);
 
-const ORG_PALETTES: Array<[string, string]> = [
-  ['#0B57D0', '#38BDF8'], // Deep Ocean
-  ['#0F766E', '#2DD4BF'], // Emerald Teal
-  ['#B45309', '#FBBF24'], // Solar Amber
-  ['#4338CA', '#818CF8'], // Royal Indigo
-  ['#BE123C', '#FB7185'], // Crimson Tech
-  ['#0369A1', '#22D3EE'], // Optical Cyan
-  ['#15803D', '#4ADE80'], // Jade Green
-  ['#6D28D9', '#C084FC'], // AI Violet
-  ['#C2410C', '#FB923C'], // Hardware Orange
-  ['#334155', '#64748B'], // Titanium Slate
-  ['#0E7490', '#67E8F9'], // Marine Aqua
-  ['#1D4ED8', '#60A5FA'], // Sapphire
-];
+function resolveAvatarId(rawName: string, channelKey: string): string {
+  const clean = (rawName || '').replace(/（我）|\(我\)/g, '').trim();
+  if (EXACT_AVATAR_MAP[clean]) return EXACT_AVATAR_MAP[clean]!;
 
-const CHANNEL_ICON: Record<string, string> = {
-  'wireless': 'signal',
-  'cloud-core': 'core',
-  'compute': 'cube',
-  'devices': 'device',
-  'cloud': 'cloud',
-  'strategy': 'compass',
-  'delivery': 'wrench',
-  'supply-chain': 'chain',
-  'datacom': 'router',
-  'adn': 'radar',
-  'service-software': 'layers',
-  'storage': 'database',
-  'semiconductor': 'chip',
-  'optical': 'prism',
-  'energy': 'bolt',
-  'smart-car': 'car',
-  'ai-learning': 'spark',
-  'ai-research': 'brain',
-  'ip': 'award',
-  'manufacturing': 'gear',
-  'quality': 'shield',
-  'overseas': 'globe',
-  '2012': 'atom',
-};
+  if (clean.includes('×') && clean.includes('·')) {
+    const right = clean.split('·').pop()?.trim() || '';
+    if (EXACT_AVATAR_MAP[right]) return EXACT_AVATAR_MAP[right]!;
+  }
 
-const h = computed(() => hashStr(`${props.name}|${props.channelKey}`));
-const uid = computed(() => `av-${h.value.toString(36)}`);
+  if (clean.includes('·')) {
+    const left = clean.split('·')[0]!.trim();
+    if (EXACT_AVATAR_MAP[left]) return EXACT_AVATAR_MAP[left]!;
+  }
 
-const orgPalette = computed(() => ORG_PALETTES[h.value % ORG_PALETTES.length]!);
-const orgIcon = computed(() => {
-  if (props.channelKey && CHANNEL_ICON[props.channelKey]) return CHANNEL_ICON[props.channelKey];
-  const n = props.name;
-  if (n.includes('无线') || n.includes('5G')) return 'signal';
-  if (n.includes('能源') || n.includes('光储')) return 'bolt';
-  if (n.includes('光网') || n.includes('FTTR')) return 'prism';
-  if (n.includes('昇腾') || n.includes('鲲鹏')) return 'cube';
-  if (n.includes('海思') || n.includes('芯片')) return 'chip';
-  if (n.includes('云')) return 'cloud';
-  if (n.includes('车') || n.includes('智驾')) return 'car';
-  if (n.includes('鸿蒙') || n.includes('终端')) return 'device';
-  if (n.includes('2012')) return 'atom';
-  if (n.includes('质量')) return 'shield';
-  return 'spark';
-});
+  for (const [key, id] of Object.entries(EXACT_AVATAR_MAP)) {
+    if (clean.includes(key)) return id;
+  }
 
-// Procedural vector human portrait attributes (deterministic per person name)
-const PERSON_BGS = [
-  '#E0F2FE', '#DCFCE7', '#FEF3C7', '#EDE9FE', '#FCE7F3',
-  '#E0E7FF', '#CCFBF1', '#FFEDD5', '#F1F5F9', '#DBEAFE',
-];
-const SHIRT_COLORS = [
-  '#1D4ED8', '#0F766E', '#4F46E5', '#B45309', '#334155',
-  '#0369A1', '#BE185D', '#15803D', '#6D28D9', '#C2410C',
-];
-const SKIN_TONES = ['#F7D6BE', '#F2C7A5', '#EAC09E', '#F9DFC8'];
-const HAIR_COLORS = ['#1E293B', '#27272A', '#3B2314', '#1F2937', '#451A03'];
+  const h = hashStr(`${clean}|${channelKey}`);
+  if (isOrgAccount.value) {
+    return ORG_POOL[h % ORG_POOL.length]!;
+  }
+  return PERSON_POOL[h % PERSON_POOL.length]!;
+}
 
-const personCfg = computed(() => {
-  const v = h.value;
-  return {
-    bg: PERSON_BGS[v % PERSON_BGS.length]!,
-    shirt: SHIRT_COLORS[(v >>> 4) % SHIRT_COLORS.length]!,
-    skin: SKIN_TONES[(v >>> 8) % SKIN_TONES.length]!,
-    hair: HAIR_COLORS[(v >>> 11) % HAIR_COLORS.length]!,
-    hairStyle: (v >>> 14) % 5, // 0: short, 1: side-part, 2: bob, 3: long, 4: bun
-    glasses: ((v >>> 17) % 5) < 2, // 40% wear crisp glasses
-    collar: ((v >>> 20) % 2) === 0,
-  };
-});
+const imgFailed = ref(false);
+const avatarId = computed(() => resolveAvatarId(props.name, props.channelKey));
+const avatarSrc = computed(() => `/community-media/avatars/${avatarId.value}.jpg`);
+const fallbackChar = computed(() => (props.name || '稼').trim().charAt(0));
 </script>
 
 <template>
   <span
     class="community-rich-avatar"
-    :class="isOrgAccount ? 'is-org' : 'is-person'"
+    :class="[
+      { 'is-org': isOrgAccount },
+      tier ? `tier-${tier}` : '',
+      size >= 56 ? 'is-large' : '',
+    ]"
     :style="{ width: `${size}px`, height: `${size}px` }"
-    aria-hidden="true"
+    :title="tierInfo ? `${name} · ${tierInfo.label} (${tierInfo.points.toLocaleString()} 积分)` : name"
   >
-    <!-- 1. Official Industry Column Logo -->
-    <svg v-if="isOrgAccount" viewBox="0 0 36 36" width="100%" height="100%" fill="none">
-      <defs>
-        <linearGradient :id="uid" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" :stop-color="orgPalette[0]" />
-          <stop offset="100%" :stop-color="orgPalette[1]" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="34" height="34" rx="10" :fill="`url(#${uid})`" />
-      <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <template v-if="orgIcon === 'signal'">
-          <path d="M18 25v-7M14 25h8M13.5 14.5a6.5 6.5 0 0 1 9 0M10.5 11.5a10.5 10.5 0 0 1 15 0" />
-          <circle cx="18" cy="18" r="1.5" fill="#FFFFFF" stroke="none" />
-        </template>
-        <template v-else-if="orgIcon === 'bolt'">
-          <path d="M19.5 8.5L11.5 19h6l-1 8.5L24.5 17h-6l1-8.5z" fill="rgba(255,255,255,0.22)" />
-        </template>
-        <template v-else-if="orgIcon === 'prism'">
-          <polygon points="18,9 27,25 9,25" fill="rgba(255,255,255,0.18)" />
-          <path d="M18 14l4 8h-8l4-8z" stroke-width="1.4" />
-        </template>
-        <template v-else-if="orgIcon === 'cube'">
-          <polygon points="18,8.5 26.5,13.2 26.5,22.8 18,27.5 9.5,22.8 9.5,13.2" fill="rgba(255,255,255,0.14)" />
-          <path d="M18 18v9.5M18 18l8.5-4.8M18 18l-8.5-4.8" />
-        </template>
-        <template v-else-if="orgIcon === 'chip'">
-          <rect x="13" y="13" width="10" height="10" rx="2" fill="rgba(255,255,255,0.2)" />
-          <path d="M15.5 9v4M20.5 9v4M15.5 23v4M20.5 23v4M9 15.5h4M9 20.5h4M23 15.5h4M23 20.5h4" />
-        </template>
-        <template v-else-if="orgIcon === 'cloud'">
-          <path d="M12.5 24h11.5a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 13.8 14.5 4.2 4.2 0 0 0 12.5 24z" fill="rgba(255,255,255,0.2)" />
-        </template>
-        <template v-else-if="orgIcon === 'car'">
-          <path d="M10 21l2-6h12l2 6M9 21h18v3H9z" fill="rgba(255,255,255,0.18)" />
-          <circle cx="13" cy="24.5" r="1.7" fill="#FFFFFF" stroke="none" />
-          <circle cx="23" cy="24.5" r="1.7" fill="#FFFFFF" stroke="none" />
-        </template>
-        <template v-else-if="orgIcon === 'device'">
-          <rect x="12" y="9" width="12" height="18" rx="2.5" fill="rgba(255,255,255,0.16)" />
-          <path d="M16.5 24h3" />
-        </template>
-        <template v-else-if="orgIcon === 'atom'">
-          <ellipse cx="18" cy="18" rx="9" ry="3.8" transform="rotate(35 18 18)" />
-          <ellipse cx="18" cy="18" rx="9" ry="3.8" transform="rotate(-35 18 18)" />
-          <circle cx="18" cy="18" r="2" fill="#FFFFFF" stroke="none" />
-        </template>
-        <template v-else-if="orgIcon === 'shield'">
-          <path d="M18 9l7.5 3v6c0 4.5-3.2 7.6-7.5 9-4.3-1.4-7.5-4.5-7.5-9v-6L18 9z" fill="rgba(255,255,255,0.18)" />
-          <path d="M15 18.2l2.1 2.1 4.2-4.3" />
-        </template>
-        <template v-else-if="orgIcon === 'globe'">
-          <circle cx="18" cy="18" r="8.5" />
-          <ellipse cx="18" cy="18" rx="4" ry="8.5" />
-          <path d="M9.8 18h16.4" />
-        </template>
-        <template v-else-if="orgIcon === 'database'">
-          <ellipse cx="18" cy="12" rx="7.5" ry="2.8" fill="rgba(255,255,255,0.22)" />
-          <path d="M10.5 12v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12M10.5 18c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8" />
-        </template>
-        <template v-else-if="orgIcon === 'gear'">
-          <circle cx="18" cy="18" r="3.5" fill="rgba(255,255,255,0.25)" />
-          <path d="M18 9.5v2.5M18 24v2.5M9.5 18H12M24 18h2.5M12 12l1.8 1.8M22.2 22.2L24 24M24 12l-1.8 1.8M13.8 22.2L12 24" />
-        </template>
-        <template v-else-if="orgIcon === 'radar'">
-          <circle cx="18" cy="18" r="8.5" />
-          <circle cx="18" cy="18" r="4.5" stroke-opacity="0.7" />
-          <path d="M18 18l5.5-5.5" />
-        </template>
-        <template v-else-if="orgIcon === 'router' || orgIcon === 'core'">
-          <circle cx="18" cy="11.5" r="2.2" fill="#FFFFFF" stroke="none" />
-          <circle cx="11.5" cy="23.5" r="2.2" fill="#FFFFFF" stroke="none" />
-          <circle cx="24.5" cy="23.5" r="2.2" fill="#FFFFFF" stroke="none" />
-          <path d="M18 12l-6 11M18 12l6 11M12 23.5h12" />
-        </template>
-        <template v-else-if="orgIcon === 'compass'">
-          <circle cx="18" cy="18" r="8.5" />
-          <polygon points="21.5,14.5 19.2,19.2 14.5,21.5 16.8,16.8" fill="#FFFFFF" stroke="none" />
-        </template>
-        <template v-else-if="orgIcon === 'layers'">
-          <polygon points="18,10 26.5,14.5 18,19 9.5,14.5" fill="rgba(255,255,255,0.25)" />
-          <path d="M9.5 19.2L18 23.7l8.5-4.5M9.5 23L18 27.5 26.5 23" />
-        </template>
-        <template v-else-if="orgIcon === 'chain'">
-          <rect x="10" y="14.5" width="9" height="7" rx="3.5" />
-          <rect x="17" y="14.5" width="9" height="7" rx="3.5" />
-        </template>
-        <template v-else-if="orgIcon === 'award'">
-          <circle cx="18" cy="15" r="5.5" fill="rgba(255,255,255,0.2)" />
-          <path d="M14.5 20l-1.5 7 5-2.5 5 2.5-1.5-7" />
-        </template>
-        <template v-else-if="orgIcon === 'wrench'">
-          <path d="M22.5 11.5a4.5 4.5 0 0 0-5.8 5.8L11 23l2 2 5.7-5.7a4.5 4.5 0 0 0 5.8-5.8l-2.3 2.3-2-2 2.3-2.3z" fill="rgba(255,255,255,0.18)" />
-        </template>
-        <template v-else>
-          <!-- brain / spark -->
-          <path d="M18 9l2.4 6.6L27 18l-6.6 2.4L18 27l-2.4-6.6L9 18l6.6-2.4L18 9z" fill="rgba(255,255,255,0.28)" />
-        </template>
-      </g>
-    </svg>
-
-    <!-- 2. Personal Expert Vector Human Portrait -->
-    <svg v-else viewBox="0 0 36 36" width="100%" height="100%" fill="none">
-      <defs>
-        <clipPath :id="`${uid}-clip`">
-          <circle cx="18" cy="18" r="17" />
-        </clipPath>
-      </defs>
-      <circle cx="18" cy="18" r="17" :fill="personCfg.bg" stroke="rgba(15,23,42,0.08)" stroke-width="1" />
-      <g :clip-path="`url(#${uid}-clip)`">
-        <!-- Back hair for long/bob styles -->
-        <path v-if="personCfg.hairStyle === 3" d="M9.5 16c0-5.2 3.8-9 8.5-9s8.5 3.8 8.5 9v13H9.5V16z" :fill="personCfg.hair" />
-        <path v-else-if="personCfg.hairStyle === 2" d="M10 15.5c0-4.8 3.6-8.5 8-8.5s8 3.7 8 8.5v7.5H10v-7.5z" :fill="personCfg.hair" />
-        <circle v-else-if="personCfg.hairStyle === 4" cx="18" cy="7.5" r="3.6" :fill="personCfg.hair" />
-
-        <!-- Shoulders & Shirt -->
-        <path d="M6 36c1-6.5 5.4-10 12-10s11 3.5 12 10H6z" :fill="personCfg.shirt" />
-        <path v-if="personCfg.collar" d="M14.2 26.2L18 30l3.8-3.8" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-
-        <!-- Neck & Head -->
-        <rect x="15.6" y="21.5" width="4.8" height="5.2" rx="2.2" :fill="personCfg.skin" />
-        <ellipse cx="18" cy="16.8" rx="6.2" ry="7.1" :fill="personCfg.skin" />
-
-        <!-- Front Hair -->
-        <path v-if="personCfg.hairStyle === 0" d="M11.6 15.8c0-4.2 2.8-6.8 6.4-6.8s6.4 2.6 6.4 6.8c-1.4-2.1-3.5-3.1-6.4-3.1s-5 1-6.4 3.1z" :fill="personCfg.hair" />
-        <path v-else-if="personCfg.hairStyle === 1" d="M11.6 16.4c-.2-4.6 3-7.6 6.8-7.4 3.6.2 6 2.8 6 6.8-1.6-1.8-3.7-2.6-6.2-2.2-2.4.4-4.7 1.3-6.6 2.8z" :fill="personCfg.hair" />
-        <path v-else d="M11.5 16c.3-4.3 3-7 6.5-7s6.2 2.7 6.5 7c-1.8-1.5-3.9-2.4-6.5-2.4s-4.7.9-6.5 2.4z" :fill="personCfg.hair" />
-
-        <!-- Eyes & Friendly Smile -->
-        <circle cx="15.6" cy="17.1" r="0.95" fill="#1E293B" />
-        <circle cx="20.4" cy="17.1" r="0.95" fill="#1E293B" />
-        <path d="M16.1 20.4c.6.7 1.3 1 1.9 1s1.3-.3 1.9-1" stroke="#9A5B47" stroke-width="1.15" stroke-linecap="round" />
-
-        <!-- Optional Glasses -->
-        <g v-if="personCfg.glasses" stroke="#334155" stroke-width="1.05" fill="rgba(255,255,255,0.22)">
-          <rect x="13.2" y="15.3" width="4.4" height="3.2" rx="1.2" />
-          <rect x="18.4" y="15.3" width="4.4" height="3.2" rx="1.2" />
-          <path d="M17.6 16.9h.8" />
-        </g>
-      </g>
-    </svg>
-
-    <span v-if="isOrgAccount && size >= 22" class="community-org-dot" />
+    <span class="community-rich-avatar-crop">
+      <img
+        v-if="!imgFailed"
+        :src="avatarSrc"
+        :alt="name"
+        class="community-rich-avatar-img"
+        loading="lazy"
+        decoding="async"
+        @error="imgFailed = true"
+      />
+      <span v-else class="community-rich-avatar-fallback">{{ fallbackChar }}</span>
+    </span>
   </span>
 </template>
 
 <style scoped>
 .community-rich-avatar {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 999px;
   flex-shrink: 0;
-  border-radius: 50%;
+  position: relative;
+  box-sizing: border-box;
+  background: #eef1f5;
+  padding: 1.5px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
 }
+
+/* Luxury watch-bezel metallic & sapphire rings */
+.community-rich-avatar.tier-silver {
+  padding: 1.75px;
+  background: linear-gradient(135deg, #f8fafc 0%, #b5c1d1 45%, #e2e8f0 70%, #8392a6 100%);
+  box-shadow:
+    0 2px 6px rgba(71, 85, 105, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.community-rich-avatar.tier-gold {
+  padding: 2px;
+  background: linear-gradient(135deg, #faecc4 0%, #c89b3c 42%, #f4dd9e 68%, #956918 100%);
+  box-shadow:
+    0 2px 9px rgba(184, 134, 40, 0.30),
+    inset 0 1px 0 rgba(255, 250, 235, 0.95);
+}
+
+.community-rich-avatar.tier-diamond {
+  padding: 2.25px;
+  background: conic-gradient(from 130deg, #e0f2fe, #38bdf8, #4f46e5, #bae6fd, #ffffff, #0284c7, #e0f2fe);
+  box-shadow:
+    0 3px 12px rgba(37, 99, 235, 0.32),
+    0 0 0 1px rgba(56, 189, 248, 0.22);
+}
+
+.community-rich-avatar.is-large.tier-silver { padding: 2.5px; }
+.community-rich-avatar.is-large.tier-gold { padding: 3px; }
+.community-rich-avatar.is-large.tier-diamond { padding: 3.5px; }
+
 .community-rich-avatar.is-org {
-  border-radius: 7px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #bae6fd, #007aff);
+  box-shadow: 0 2px 8px rgba(0, 81, 213, 0.16);
 }
+
+.community-rich-avatar-crop {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef1f5;
+  box-shadow: 0 0 0 1.25px #ffffff;
+}
+
+.community-rich-avatar.is-large .community-rich-avatar-crop {
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.community-rich-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.community-rich-avatar.is-org .community-rich-avatar-img {
+  object-position: center center;
+}
+
+.community-rich-avatar-fallback {
+  font-size: 0.45em;
+  font-weight: 700;
+  color: #334155;
+}
+
+/* Bottom-right micro jewel emblem */
+.community-tier-gem {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24);
+  z-index: 2;
+}
+.community-tier-gem svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.community-tier-gem.is-diamond {
+  background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #4f46e5);
+}
+.community-tier-gem.is-gold {
+  background: linear-gradient(135deg, #e5be67, #b88628 60%, #8a5e14);
+}
+.community-tier-gem.is-silver {
+  background: linear-gradient(135deg, #cbd5e1, #64748b);
+}
+
 .community-org-dot {
   position: absolute;
   right: -1px;
   bottom: -1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #0A84FF;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #38bdf8, #007aff);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 81, 213, 0.35);
 }
 </style>

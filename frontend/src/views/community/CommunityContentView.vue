@@ -6,6 +6,8 @@ import { viewer } from '../../community/state';
 import { interactionVisit, track } from '../../community/telemetry';
 import { formatCommunityDate } from '../../community/format';
 import CommunityAvatar from './CommunityAvatar.vue';
+import ExpertTierBadge from './ExpertTierBadge.vue';
+import LiveThoughtStudio from './LiveThoughtStudio.vue';
 import AiRoundtablePanel, { type RoundtableReply } from './AiRoundtablePanel.vue';
 
 const route = useRoute();
@@ -187,12 +189,15 @@ watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: t
     <template v-if="post && state">
       <span class="community-kicker">{{ post.channelLabel }} · {{ post.type === 'VIDEO' ? '视频' : '文章' }}</span>
       <h2>{{ post.title }}</h2>
-      <div style="display:flex;align-items:center;gap:8px;margin:6px 0 14px;">
-        <CommunityAvatar :name="post.author" :channel-key="post.channelKey" :size="28" />
-        <p class="community-muted" style="margin:0;">{{ post.author }} · {{ formatCommunityDate(post.publishedAt) }}</p>
+      <div style="display:flex;align-items:center;gap:8px;margin:8px 0 14px;flex-wrap:wrap;">
+        <CommunityAvatar :name="post.author" :channel-key="post.channelKey" :size="36" />
+        <ExpertTierBadge :name="post.author" variant="full" :interactive="true" />
+        <strong style="font-size:14px;">{{ post.author }}</strong>
+        <span class="community-muted" style="font-size:13px;">· {{ formatCommunityDate(post.publishedAt) }}</span>
       </div>
       <video v-if="post.mediaUrl" :key="post.id" class="community-reader-image" :src="post.mediaUrl" :poster="post.coverUrl ?? undefined" controls playsinline preload="metadata" @ended="dwell(true)" />
       <img v-else-if="post.coverUrl" class="community-reader-image" :src="post.coverUrl" alt="" />
+      <LiveThoughtStudio v-if="route.query.entry === 'live' || post.type === 'VIDEO' || post.id === 346" />
       <p class="community-article-body">{{ post.body }}</p>
       <span v-if="post.type === 'ARTICLE'" ref="readerEnd" aria-hidden="true"></span>
       <div class="community-reader-actions">
@@ -220,9 +225,11 @@ watch(id, (value) => { if (value !== 'undefined') void load(); }, { immediate: t
           </div>
         </form>
         <ul><li v-for="item in comments" :key="item.id">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-            <CommunityAvatar :name="item.author" :size="24" />
-            <strong>{{ item.author }}</strong><span class="community-muted">{{ formatCommunityDate(item.createdAt) }}</span>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap;">
+            <CommunityAvatar :name="item.author" :size="26" />
+            <ExpertTierBadge :name="item.author" variant="compact" :interactive="true" />
+            <strong>{{ item.author }}</strong>
+            <span class="community-muted">{{ formatCommunityDate(item.createdAt) }}</span>
           </div>
           <p>{{ item.body }}</p><button class="community-soft" type="button" @click="parent = item">回复</button>
         </li></ul>

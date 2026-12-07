@@ -11,6 +11,10 @@ const router = createRouter({
     { path: "/operations/settings/simulation/compare", name: "simulation-comparison", component: () => import("../views/simulation/SimulationComparisonView.vue"), meta: { title: "模拟对比" } },
     { path: "/operations/settings/simulation/runs/:runId", name: "simulation-run", component: () => import("../views/simulation/SimulationRunView.vue"), meta: { title: "模拟批次" } },
     { path: "/management", name: "management", component: () => import("../views/management/ManagementView.vue"), meta: { title: "管理者看板" } },
+    { path: "/ops-radar", name: "ops-radar", component: () => import("../views/community/OpsRadarView.vue"), meta: { title: "敏捷运营雷达" } },
+    { path: "/dikw", name: "dikw-graph", component: () => import("../views/community/DikwGraphView.vue"), meta: { title: "DIKW 知识图谱" } },
+    { path: "/warroom", name: "warroom", component: () => import("../views/community/WarroomView.vue"), meta: { title: "跨频道作战沙盘" } },
+    { path: "/admin/security-center", name: "security-center", component: () => import("../views/community/SecurityCenterView.vue"), meta: { title: "L5 分身与安全审计" } },
     { path: "/visit-flow", name: "visit-flow", component: () => import("../views/VisitFlowView.vue"), meta: { title: "访问流向" } },
     { path: "/", name: "overview", component: () => import("../views/OverviewView.vue"), meta: { title: "总览看板" } },
     {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import ChannelAgentBar from './ChannelAgentBar.vue';
 
 type MissionId = 'aidc' | 'agentnet' | 'ads';
 
@@ -25,12 +26,12 @@ const missions: Record<MissionId, { name: string; goal: string; layers: LayerIte
   },
   agentnet: {
     name: '智能体网络（Agentic Network）作战沙盘',
-    goal: '打通无线 5G-A × 核心网 × 端侧小稼的低时延多智能体协同协议',
+    goal: '打通无线 5G-A × 云核 × 端侧小稼的低时延多智能体协同协议',
     layers: [
       { layer: 'L5 应用层', channels: '终端 · 企业协同', metric: '端侧多 Agent 协同耗时 <180ms' },
       { layer: 'L4 模型层', channels: 'AI 研发 · 推理', metric: '端云分层路由成本 -52%' },
-      { layer: 'L3 网络层', channels: '无线 · 核心网 · 数通', metric: '5G-A 上行确定性时延 <8ms', conflict: '突发信令风暴需切片隔离' },
-      { layer: 'L2 算力底座', channels: '计算 · 基础软件', metric: '边缘推理并发 3.2×' },
+      { layer: 'L3 网络层', channels: '无线 · 云核 · 数通', metric: '5G-A 上行确定性时延 <8ms', conflict: '突发信令风暴需切片隔离' },
+      { layer: 'L2 算力底座', channels: '计算 · 华为云', metric: '边缘推理并发 3.2×' },
       { layer: 'L1 能源交付', channels: '能源 · 交付服务', metric: '基站 AI 节能 +21%' },
     ],
     proposal: '《智能体网络端边云协同架构联合会签单》',
@@ -43,7 +44,7 @@ const missions: Record<MissionId, { name: string; goal: string; layers: LayerIte
       { layer: 'L4 世界模型', channels: 'AI 研发', metric: '长尾场景生成保真度 96.2%' },
       { layer: 'L3 存储光网', channels: '存储 · 光 · 华为云', metric: '12PB 训练数据吞吐 +65%', conflict: '热点冷数据分层带宽瓶颈' },
       { layer: 'L2 车云算力', channels: '计算 · 半导体', metric: '昇腾万卡集群利用率 89%' },
-      { layer: 'L1 制造合规', channels: '制造 · 安全隐私', metric: '车规级功能安全 ASIL-D' },
+      { layer: 'L1 制造合规', channels: '制造 · 质量', metric: '车规级功能安全 ASIL-D' },
     ],
     proposal: '《乾崑智驾世界模型万卡底座联合会签单》',
   },
@@ -76,6 +77,11 @@ function switchMission(id: MissionId) {
         <button type="button" class="wr-tab" :class="{ active: activeMission === 'ads' }" data-testid="f07-tab-ads" @click="switchMission('ads')">乾崑智驾</button>
       </div>
     </header>
+
+    <ChannelAgentBar
+      :channel-key="activeMission === 'aidc' ? 'energy' : activeMission === 'agentnet' ? 'adn' : 'service-software'"
+      :channel-label="activeMission === 'aidc' ? '能源' : activeMission === 'agentnet' ? 'ADN' : '服务软件'"
+    />
 
     <div class="wr-layers">
       <article
